@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SKT Takip – Taze</title>
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f07d00">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -43,23 +44,25 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 .bc{display:flex;gap:8px}.bc input{flex:1}
 .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .pri{background:var(--or);border-color:var(--or);color:#fff;font-weight:700;flex:1}
-.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.quick button{min-height:38px;font-size:14px;padding:0 12px;border-radius:19px}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.quick button{min-height:40px;font-size:14px;padding:0 2px;border-radius:10px;white-space:nowrap}
 .msg{font-size:14px;margin-top:8px;color:var(--orD)}
 .del{color:var(--red)}
-.cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.cats button{min-height:38px;font-size:14px;padding:0 12px;border-radius:19px}
-.cats button.on{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
-#catf{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:10px}
-#catf button{flex:none;min-height:36px;font-size:13px;padding:0 12px;border-radius:18px}
-#catf button.on{background:var(--or);border-color:var(--or);color:#fff}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.cats button{min-height:44px;font-size:14px;padding:0 4px;white-space:nowrap;letter-spacing:-.01em;border-radius:12px;font-weight:600}
+.cats button.on{background:var(--or);border-color:var(--or);color:#fff}
+#catf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+#catf button{min-height:44px;font-size:13px;line-height:1.15;padding:4px 4px;border:0;border-radius:0;border-left:1px solid var(--line);background:transparent;font-weight:600}
+#catf button:first-child{border-left:0}
+#catf button.on{background:var(--or);color:#fff}
+#catf small{display:block;font-size:11px;font-weight:700;opacity:.8}
 .tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:var(--or);color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
 .it.disc{background:light-dark(#fff6ec,#2a2016)}
 #bDisc{flex:1 1 100%;font-weight:700;border-color:var(--or);color:var(--orD)}
 #bDisc.on{background:var(--or);color:#fff}
 .warnbox{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:15px}
-.tools{display:flex;gap:8px;margin-top:18px;overflow-x:auto;padding-bottom:4px}
-.tools button{flex:none;min-height:38px;border-radius:19px;font-size:14px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.tools button{min-height:44px;border-radius:12px;font-size:15px;font-weight:600}
 .tools button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #q{margin-top:10px}
 .list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
@@ -117,7 +120,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
     <span class="bc"><input id="iCode" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="Okut ya da yaz"><button id="bLook" type="button">Bul</button></span>
   </label>
   <div id="scanMsg" class="msg"></div>
-  <label class="fl">Ürün adı<input id="iName" autocomplete="off" maxlength="60" placeholder="Örn. Tavuk göğüs 500 g"></label>
+  <label class="fl">Ürün adı<input id="iName" autocomplete="off" maxlength="60" placeholder="Örn. Ayran 1 L"></label>
   <div class="fl">Kategori</div>
   <div class="cats" id="cats"></div>
   <div class="row">
@@ -204,7 +207,7 @@ const trDate=s=>parse(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}
 const safe=c=>String(c).replace(/[^A-Za-z0-9_-]/g,'_');
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-const CATS=[['s','Süt & yoğurt'],['p','Peynir'],['e','Et & tavuk'],['k','Şarküteri'],['m','Meyve & sebze'],['f','Ekmek & fırın'],['d','Diğer']];
+const CATS=[['s','Süt & yoğurt','Süt'],['p','Peynir','Peynir'],['k','Şarküteri','Şarküteri']];
 const catName=c=>(CATS.find(x=>x[0]===c)||[])[1]||'';
 const norm=(id,x)=>({id,b:x.b||'',n:x.n||'',d:x.d||'',q:x.q||1,c:x.c||'',i:x.i?1:0});
 const pack=it=>{const o={b:it.b,n:it.n,d:it.d,q:it.q};if(it.c)o.c=it.c;if(it.i)o.i=1;return o};
@@ -229,7 +232,7 @@ function render(){
   if(q)l=l.filter(i=>(i.n+' '+i.b).toLocaleLowerCase('tr').includes(q));
   const base=filter==='exp'?exp:filter==='soon'?[...exp,...soon]:filter==='disc'?disc:vis;
   const fd=$('#filt button[data-f="disc"]');if(fd)fd.textContent='İndirimde'+(disc.length?' ('+disc.length+')':'');
-  $('#catf').innerHTML=`<button type="button" data-c="" class="${catF?'':'on'}">Tüm kategoriler</button>`+CATS.map(([c,t])=>{const k=base.filter(i=>i.c===c).length;return `<button type="button" data-c="${c}" class="${catF===c?'on':''}">${t}${k?' ('+k+')':''}</button>`}).join('');
+  $('#catf').innerHTML=`<button type="button" data-c="" class="${catF?'':'on'}">Tümü<small>${base.length}</small></button>`+CATS.map(([c,t,sh])=>{const k=base.filter(i=>i.c===c).length;return `<button type="button" data-c="${c}" class="${catF===c?'on':''}">${sh}<small>${k}</small></button>`}).join('');
   l.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   $('#list').innerHTML=l.length?l.map(i=>{const s=status(i.d);return `<li><button class="it${i.i?' disc':''}" data-id="${esc(i.id)}" style="--c:${s.c}"><span class="d"><b>${esc(s.b)}</b><small>${esc(s.t)}</small></span><span><span class="n">${esc(i.n||'İsimsiz ürün')}${i.q>1?' × '+esc(i.q):''}${i.i?'<span class="tag">İndirimde</span>':''}</span><span class="m">SKT ${esc(trDate(i.d))}${i.c?' · '+esc(catName(i.c)):''}${i.b?' · '+esc(i.b):''}</span></span></button></li>`}).join(''):`<li class="empty">${filter==='disc'?'İndirime alınmış ürün yok. Bir ürüne dokunup “İndirime alındı” diyebilirsin.':filter==='soon'?'Yaklaşan ya da tarihi geçen ürün yok. “Barkod okut” ile ürün ekleyebilirsin.':'Liste boş.'}</li>`;
   const a=$('#alert');
