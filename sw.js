@@ -1,5 +1,5 @@
 // SKT Takip — çevrimdışı çalışma ve bildirimler
-const CACHE = 'skt-v5';
+const CACHE = 'skt-v6';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

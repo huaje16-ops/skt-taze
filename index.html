@@ -151,7 +151,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 <section class="card set">
   <h2>Uyarılar</h2>
   <label class="fl">Kaç gün önceden uyarılsın?
-    <select id="sWarn"><option>1</option><option selected>2</option><option>3</option><option>5</option></select>
+    <select id="sWarn"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
   </label>
   <div class="acts">
     <button id="bNotif" type="button">Bildirimleri aç</button>
@@ -214,7 +214,7 @@ const pack=it=>{const o={b:it.b,n:it.n,d:it.d,q:it.q};if(it.c)o.c=it.c;if(it.i)o
 
 const CFG=window.FIREBASE_CONFIG||{};
 const useCloud=!!(CFG.apiKey&&CFG.projectId);
-let items=[],fs=null,unsub=null,filter='soon',catF='',selCat='',edit=null,warn=+LS.get('skt_warn_taze',2),actx=null,cleaning=false;
+let items=[],fs=null,unsub=null,filter='soon',catF='',selCat='',edit=null,warn=Math.min(7,Math.max(1,+LS.get('skt_warn_taze',2)||2)),actx=null,cleaning=false;
 let team=LS.get('skt_team','');
 $('#sWarn').value=String(warn);$('#sTeam').value=team;
 $('#iSkt').min=ymd(addDays(-KEEP));$('#iSkt').max=ymd(addDays(MAXD));
