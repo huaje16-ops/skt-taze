@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SKT Takip – Taze</title>
+<meta name="theme-color" content="#f07d00">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SKT Taze">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#141210);--card:light-dark(#fff,#1f1c19);--ink:light-dark(#1d1a17,#f2eee9);--mut:light-dark(#6c655d,#a59d94);--line:light-dark(#e6e0d8,#36312c);--or:#f07d00;--orD:light-dark(#c95f00,#ff9a2e);--red:light-dark(#d4231c,#ff5d55);--yel:light-dark(#b97900,#ffc24d);--grn:light-dark(#1d8a4a,#4fd38a)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f6f4f1;--card:#fff;--ink:#1d1a17;--mut:#6c655d;--line:#e6e0d8;--orD:#c95f00;--red:#d4231c;--yel:#b97900;--grn:#1d8a4a}@media(prefers-color-scheme:dark){:root{--bg:#141210;--card:#1f1c19;--ink:#f2eee9;--mut:#a59d94;--line:#36312c;--orD:#ff9a2e;--red:#ff5d55;--yel:#ffc24d;--grn:#4fd38a}}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;-webkit-appearance:none;appearance:none}
+.hid{display:none!important}
+.top{background:var(--or);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 20px}
+.top h1{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+.top h1 span{display:inline-block;background:#1d8a4a;border-radius:8px;padding:0 8px;margin-left:6px;font-size:19px;vertical-align:middle}
+.top p{margin:4px 0 14px;opacity:.92;font-size:14px}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cnt button{background:rgba(255,255,255,.16);border:0;color:#fff;padding:8px 10px;text-align:left;min-height:64px}
+.cnt b{display:block;font-size:28px;line-height:1}.cnt span{font-size:13px}
+.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.scan button,.scan label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border-radius:16px;background:#fff;color:#1d1a17;font-weight:700;cursor:pointer;text-align:center;padding:10px;border:0}
+.scan .big{grid-column:1/-1;min-height:110px;font-size:19px}
+.scan svg{width:34px;height:34px}
+.alert{margin-top:12px;background:#1d1a17;color:#fff;border-radius:12px;padding:10px 14px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.card h2{margin:0 0 10px;font-size:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px}
+.fl{display:block;margin-top:10px;font-size:14px;color:var(--mut)}
+.fl input,.fl select{margin-top:4px;color:var(--ink)}
+.bc{display:flex;gap:8px}.bc input{flex:1}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pri{background:var(--or);border-color:var(--or);color:#fff;font-weight:700;flex:1}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick button{min-height:38px;font-size:14px;padding:0 12px;border-radius:19px}
+.msg{font-size:14px;margin-top:8px;color:var(--orD)}
+.del{color:var(--red)}
+.warnbox{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:15px}
+.tools{display:flex;gap:8px;margin-top:18px;overflow-x:auto;padding-bottom:4px}
+.tools button{flex:none;min-height:38px;border-radius:19px;font-size:14px}
+.tools button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{margin-top:10px}
+.list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.it{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 12px;text-align:left;width:100%;min-height:68px}
+.it .d{text-align:center;color:var(--c);font-weight:800;line-height:1}
+.it .d b{display:block;font-size:28px}.it .d small{font-size:12px;font-weight:600}
+.it .n{display:block;font-weight:600;overflow-wrap:anywhere}
+.it .m{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--mut);text-align:center;padding:28px 8px}
+.set p{margin:6px 0;font-size:15px;color:var(--mut)}
+.set .acts button{flex:1 1 200px}
+.foot{font-size:13px;color:var(--mut);margin:16px 0 40px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.mbox{background:var(--card);color:var(--ink);border-radius:18px;padding:24px 20px;max-width:360px;width:100%;text-align:center;border-top:8px solid var(--red);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.mbox h2{margin:10px 0 6px;font-size:26px;line-height:1.1;color:var(--red)}
+.mbox p{margin:0 0 18px;font-size:17px}
+.mbox button{width:100%}
+.mic{width:60px;height:60px;border-radius:50%;background:var(--red);color:#fff;font-size:36px;font-weight:800;line-height:60px;margin:0 auto}
+#cam{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam .box{position:absolute;left:8%;right:8%;top:32%;height:22%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+#cam .box::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--red);animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+#cam .ui{position:relative;margin-top:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px}
+#cam .ui button{flex:1;background:rgba(255,255,255,.92);color:#1d1a17;border:0;font-weight:700}
+#cam .hint{position:absolute;top:calc(20px + env(safe-area-inset-top));left:16px;right:16px;color:#fff;text-align:center;font-weight:600;text-shadow:0 1px 3px #000}
+#setup{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 0 24px}
+#setup h2{font-size:26px;margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <h1>SKT Takip<span>Taze</span></h1>
+  <p id="mode">Yükleniyor…</p>
+  <div class="cnt">
+    <button data-f="exp"><b id="cExp">0</b><span>Tarihi geçti</span></button>
+    <button data-f="soon"><b id="cSoon">0</b><span id="lSoon">2 gün içinde</span></button>
+    <button data-f="all"><b id="cAll">0</b><span>Toplam ürün</span></button>
+  </div>
+  <div class="scan">
+    <button id="bScan" class="big" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Barkod okut</button>
+    <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Fotoğraftan<input id="fGal" class="hid" type="file" accept="image/*"></label>
+    <button id="bManual" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Elle ekle</button>
+  </div>
+  <div id="alert" class="alert hid"></div>
+</div></header>
+
+<main class="wrap">
+<section id="form" class="card hid">
+  <h2 id="fTitle">Ürün ekle</h2>
+  <label class="fl">Barkod
+    <span class="bc"><input id="iCode" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="Okut ya da yaz"><button id="bLook" type="button">Bul</button></span>
+  </label>
+  <div id="scanMsg" class="msg"></div>
+  <label class="fl">Ürün adı<input id="iName" autocomplete="off" maxlength="60" placeholder="Örn. Tavuk göğüs 500 g"></label>
+  <div class="row">
+    <label class="fl">Son kullanma tarihi<input id="iSkt" type="date"></label>
+    <label class="fl">Adet<input id="iQty" type="number" min="1" max="999" inputmode="numeric" value="1"></label>
+  </div>
+  <div class="quick" id="quick"></div>
+  <div id="sktWarn" class="warnbox hid"></div>
+  <div class="acts">
+    <button id="bSave" class="pri" type="button">Kaydet</button>
+    <button id="bCancel" type="button">Vazgeç</button>
+    <button id="bDel" class="del hid" type="button">Raftan kaldırıldı</button>
+  </div>
+  <div id="fMsg" class="msg"></div>
+</section>
+
+<div class="tools" id="filt">
+  <button data-f="soon" class="on">Yaklaşanlar</button>
+  <button data-f="exp">Tarihi geçenler</button>
+  <button data-f="all">Tümü</button>
+</div>
+<input id="q" type="search" placeholder="Ürün adı veya barkod ara">
+<ul id="list" class="list"></ul>
+
+<section class="card set">
+  <h2>Uyarılar</h2>
+  <label class="fl">Kaç gün önceden uyarılsın?
+    <select id="sWarn"><option>1</option><option selected>2</option><option>3</option><option>5</option></select>
+  </label>
+  <div class="acts">
+    <button id="bNotif" type="button">Bildirimleri aç</button>
+    <button id="bIcs" type="button" class="pri">Takvime alarm ekle</button>
+  </div>
+  <p>Bildirimler uygulama açıldığında ve açıkken gelir (ses ve titreşim). Uygulama hiç açılmasa da alarm çalsın istiyorsan “Takvime alarm ekle” ile dosyayı takvimine ekle: uyarı gününde 09:00'da, SKT günü 08:30'da alarm çalar.</p>
+  <div id="sMsg" class="msg"></div>
+</section>
+
+<section class="card set">
+  <h2>Ekip</h2>
+  <label class="fl">Ekip kodu (aynı kodu giren herkes aynı listeyi görür)<input id="sTeam" autocomplete="off" autocapitalize="none"></label>
+  <div class="acts"><button id="bTeam" type="button">Ekip kodunu değiştir</button></div>
+  <p id="instHint"></p>
+</section>
+<p class="foot">Taze liste: en fazla 20 gün sonrasına kadar SKT girilir. Tarihi geçen ürün 2 gün kırmızı görünür, sonra kendiliğinden silinir. Kırmızı: geçti ya da bugün · Sarı: uyarı süresi içinde · Yeşil: zamanı var.</p>
+</main>
+
+<div id="modal" class="modal hid" role="alertdialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div class="mic">!</div><h2 id="mTitle"></h2><p id="mBody"></p><button id="mOk" type="button" class="pri">Tamam</button></div></div>
+
+<div id="cam" class="hid">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="box"></div>
+  <div class="hint" id="camHint">Barkodu çerçevenin içine getir</div>
+  <div class="ui">
+    <button id="bTorch" type="button" class="hid">Fener</button>
+    <button id="bCamClose" type="button">Kapat</button>
+  </div>
+</div>
+
+<div id="setup" class="hid"><div class="wrap">
+  <h2>Hoş geldin</h2>
+  <p>Ekip arkadaşlarınla aynı listeyi görmek için hepinizin gireceği <b>ekip kodunu</b> yaz. Kodu listeyi kuran arkadaşından al.</p>
+  <label class="fl">Ekip kodu<input id="uTeam" autocomplete="off" autocapitalize="none" placeholder="Örn. taze-kadikoy-4821"></label>
+  <div class="acts"><button id="bStart" class="pri" type="button">Başla</button></div>
+  <div id="uMsg" class="msg"></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const MAXD=20,KEEP=2,PROD_DAYS=60;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const addDays=n=>{const t=today();t.setDate(t.getDate()+n);return t};
+const left=s=>Math.round((parse(s)-today())/864e5);
+const trDate=s=>parse(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+const safe=c=>String(c).replace(/[^A-Za-z0-9_-]/g,'_');
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const norm=(id,x)=>({id,b:x.b||'',n:x.n||'',d:x.d||'',q:x.q||1});
+const pack=it=>({b:it.b,n:it.n,d:it.d,q:it.q});
+
+const CFG=window.FIREBASE_CONFIG||{};
+const useCloud=!!(CFG.apiKey&&CFG.projectId);
+let items=[],fs=null,unsub=null,filter='soon',edit=null,warn=+LS.get('skt_warn_taze',2),actx=null,cleaning=false;
+let team=LS.get('skt_team','');
+$('#sWarn').value=String(warn);$('#sTeam').value=team;
+$('#iSkt').min=ymd(addDays(-KEEP));$('#iSkt').max=ymd(addDays(MAXD));
+
+/* ---------- liste ---------- */
+function status(s){const n=left(s);if(n<0)return{c:'var(--red)',b:Math.abs(n),t:'gün geçti'};if(n===0)return{c:'var(--red)',b:'!',t:'BUGÜN'};if(n<=warn)return{c:'var(--yel)',b:n,t:'gün kaldı'};return{c:'var(--grn)',b:n,t:'gün kaldı'}}
+function render(){
+  const vis=items.filter(i=>i.d&&left(i.d)>=-KEEP);
+  const exp=vis.filter(i=>left(i.d)<0),soon=vis.filter(i=>{const n=left(i.d);return n>=0&&n<=warn});
+  $('#cExp').textContent=exp.length;$('#cSoon').textContent=soon.length;$('#cAll').textContent=vis.length;$('#lSoon').textContent=warn+' gün içinde';
+  const q=$('#q').value.trim().toLocaleLowerCase('tr');
+  let l=filter==='exp'?exp:filter==='soon'?[...exp,...soon]:vis.slice();
+  if(q)l=l.filter(i=>(i.n+' '+i.b).toLocaleLowerCase('tr').includes(q));
+  l.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  $('#list').innerHTML=l.length?l.map(i=>{const s=status(i.d);return `<li><button class="it" data-id="${esc(i.id)}" style="--c:${s.c}"><span class="d"><b>${esc(s.b)}</b><small>${esc(s.t)}</small></span><span><span class="n">${esc(i.n||'İsimsiz ürün')}${i.q>1?' × '+esc(i.q):''}</span><span class="m">SKT ${esc(trDate(i.d))}${i.b?' · '+esc(i.b):''}</span></span></button></li>`}).join(''):`<li class="empty">${filter==='soon'?'Yaklaşan ya da tarihi geçen ürün yok. “Barkod okut” ile ürün ekleyebilirsin.':'Liste boş.'}</li>`;
+  const a=$('#alert');
+  if(exp.length||soon.length){a.classList.remove('hid');a.textContent=(exp.length?exp.length+' ürünün tarihi geçti, raftan kaldır. ':'')+(soon.length?soon.length+' ürünün SKT\'si '+warn+' gün içinde doluyor.':'')}else a.classList.add('hid');
+  notifyDue(exp,soon);
+}
+
+/* ---------- bildirim ---------- */
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function beep(){try{if(!actx)return;const t=actx.currentTime;for(let k=0;k<3;k++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t+k*.4);g.gain.exponentialRampToValueAtTime(.4,t+k*.4+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.4+.3);o.start(t+k*.4);o.stop(t+k*.4+.32)}}catch(e){}}
+async function notifyDue(exp,soon){
+  const due=[...exp,...soon];if(!due.length)return;
+  const key=ymd(today())+':'+due.map(i=>i.id).sort().join(',');
+  if(LS.get('skt_notified','')===key)return;
+  LS.set('skt_notified',key);
+  const body=(exp.length?exp.length+' ürünün tarihi geçti. ':'')+(soon.length?soon.length+' ürünün SKT\'si yaklaşıyor: ':'')+due.slice(0,4).map(i=>i.n||i.b).join(', ')+(due.length>4?'…':'');
+  if(navigator.vibrate)navigator.vibrate([300,150,300]);beep();
+  try{if('Notification' in window&&Notification.permission==='granted'){const r=await navigator.serviceWorker?.ready;if(r)r.showNotification('SKT uyarısı',{body,icon:'icon-192.png',badge:'icon-192.png',tag:'skt',renotify:true,vibrate:[300,150,300]});else new Notification('SKT uyarısı',{body,icon:'icon-192.png'})}}catch(e){}
+}
+function updNotifBtn(){const b=$('#bNotif');if(!('Notification' in window)){b.textContent='Bildirim için ana ekrana ekle';return}b.textContent=Notification.permission==='granted'?'Bildirimler açık ✓':Notification.permission==='denied'?'Bildirimler engelli':'Bildirimleri aç'}
+$('#bNotif').addEventListener('click',async()=>{
+  unlockAudio();
+  if(!('Notification' in window)){$('#sMsg').textContent='iPhone\'da bildirimler için önce Safari\'de Paylaş → “Ana Ekrana Ekle” yap, uygulamayı oradan aç.';return}
+  const p=await Notification.requestPermission();updNotifBtn();
+  if(p==='granted'){LS.set('skt_notified','');render();$('#sMsg').textContent='Bildirimler açık. Uygulamayı açtığında tarihi yaklaşan ürünler için uyarı gelir.'}
+  else if(p==='denied')$('#sMsg').textContent='Bildirim izni reddedildi. Telefon ayarlarından bu uygulamaya bildirim izni verebilirsin.';
+});
+updNotifBtn();
+
+/* ---------- veri ---------- */
+function setMode(t){$('#mode').textContent=t}
+function startLocal(){items=LS.get('skt_taze',[]).map(x=>norm(x.id,x));setMode('Paylaşım kapalı · liste yalnızca bu telefonda');cleanup();render()}
+async function startCloud(){
+  setMode('Bağlanıyor…');
+  try{
+    if(!window.firebase){const v='10.14.1',b='https://www.gstatic.com/firebasejs/'+v+'/';await loadScript(b+'firebase-app-compat.js');await loadScript(b+'firebase-auth-compat.js');await loadScript(b+'firebase-firestore-compat.js')}
+    if(!firebase.apps.length)firebase.initializeApp(CFG);
+    fs=firebase.firestore();
+    try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+    if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();
+    subscribe();
+  }catch(e){console.error(e);items=LS.get('skt_cache_'+team,[]).map(x=>norm(x.id,x));render();setMode('Bağlanamadı · internet bağlantını kontrol et')}
+}
+function col(n){return fs.collection('teams').doc(safe(team)).collection(n)}
+function subscribe(){
+  if(unsub)unsub();
+  unsub=col('items').onSnapshot(s=>{items=s.docs.map(d=>norm(d.id,d.data()));LS.set('skt_cache_'+team,items);setMode('Ortak liste · ekip: '+team+(s.metadata.fromCache?' · çevrimdışı':''));render();if(!s.metadata.fromCache)cleanup()},
+    e=>{console.error(e);setMode('Liste okunamadı · ekip kodunu ve interneti kontrol et')});
+}
+async function saveItem(it){
+  if(fs){await col('items').doc(it.id).set(pack(it));if(it.b&&it.n)col('products').doc(safe(it.b)).set({n:it.n,u:ymd(today())}).catch(()=>{})}
+  else{items=items.filter(x=>x.id!==it.id).concat(it);LS.set('skt_taze',items);const p=LS.get('skt_taze_prod',{});if(it.b&&it.n){p[it.b]={n:it.n,u:ymd(today())};LS.set('skt_taze_prod',p)}render()}
+}
+async function delItem(id){if(fs)await col('items').doc(id).delete();else{items=items.filter(x=>x.id!==id);LS.set('skt_taze',items);render()}}
+/* tarihi 2 günden fazla geçenleri ve 60 gündür okutulmayan ürün adlarını sil */
+async function cleanup(){
+  if(cleaning)return;cleaning=true;
+  try{
+    const lim=ymd(addDays(-KEEP)),old=items.filter(i=>!i.d||i.d<lim);
+    if(!fs){
+      if(old.length){items=items.filter(i=>!old.includes(i));LS.set('skt_taze',items)}
+      const p=LS.get('skt_taze_prod',{}),pl=ymd(addDays(-PROD_DAYS));let ch=false;for(const k in p)if(!p[k].u||p[k].u<pl){delete p[k];ch=true}if(ch)LS.set('skt_taze_prod',p);
+      return;
+    }
+    for(const i of old.slice(0,40)){try{await col('items').doc(i.id).delete()}catch(e){}}
+    const key='skt_pclean_'+team;
+    if(LS.get(key,'')!==ymd(today())){
+      try{const s=await col('products').where('u','<',ymd(addDays(-PROD_DAYS))).limit(40).get();for(const d of s.docs){try{await d.ref.delete()}catch(e){}}LS.set(key,ymd(today()))}catch(e){}
+    }
+  }finally{cleaning=false}
+}
+async function lookup(code){
+  const k=items.find(i=>i.b===code&&i.n);if(k)return{n:k.n};
+  if(fs){try{const s=await col('products').doc(safe(code)).get();if(s.exists)return s.data()}catch(e){}return null}
+  return LS.get('skt_taze_prod',{})[code]||null;
+}
+
+/* ---------- barkod çözme ---------- */
+let zxing=null,det=null;
+async function ensureZxing(){
+  if(zxing)return zxing;
+  try{if(!window.ZXing)await loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');const Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.ITF]);zxing=new Z.MultiFormatReader();zxing.setHints(h)}catch(e){}
+  return zxing;
+}
+async function getDetector(){
+  if(det!==null)return det;
+  det=false;
+  if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();const want=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'].filter(x=>f.includes(x));if(want.length)det=new BarcodeDetector({formats:want})}catch(e){}}
+  if(!det)await ensureZxing();
+  return det;
+}
+function zxCanvas(c){const Z=window.ZXing;try{return zxing.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()}catch(e){return null}finally{try{zxing.reset()}catch(e){}}}
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+
+/* ---------- canlı kamera ---------- */
+let stream=null,scanning=false,track=null,torch=false;
+async function openCam(){
+  if(!navigator.mediaDevices?.getUserMedia){$('#fGal').click();return}
+  $('#cam').classList.remove('hid');$('#camHint').textContent='Kamera açılıyor…';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    const v=$('#vid');v.srcObject=stream;await v.play();
+    track=stream.getVideoTracks()[0];
+    try{const caps=track.getCapabilities?.()||{};if(caps.torch)$('#bTorch').classList.remove('hid');if(caps.focusMode&&caps.focusMode.includes('continuous'))track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(e){}
+    $('#camHint').textContent='Barkodu çerçevenin içine getir';
+    await getDetector();
+    scanning=true;loop();
+  }catch(e){closeCam();openForm(null);$('#scanMsg').textContent='Kamera açılamadı. Kamera iznini ver ya da “Fotoğraftan” ile dene.'}
+}
+function closeCam(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;torch=false;$('#bTorch').classList.add('hid');$('#cam').classList.add('hid')}
+async function loop(){
+  if(!scanning)return;
+  const v=$('#vid');let code=null;
+  if(v.readyState>=2&&v.videoWidth){
+    try{
+      if(det){const r=await det.detect(v);if(r.length)code=r[0].rawValue}
+      else if(zxing){
+        const vw=v.videoWidth,vh=v.videoHeight,sw=Math.round(vw*.9),sh=Math.round(vh*.45),sx=(vw-sw)/2,sy=(vh-sh)/2,k=Math.min(1,1000/sw);
+        cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);code=zxCanvas(cv);
+      }
+    }catch(e){}
+  }
+  if(code){if(navigator.vibrate)navigator.vibrate(120);closeCam();openForm(null);$('#iCode').value=code;fill(code);return}
+  setTimeout(loop,det?120:220);
+}
+$('#bScan').addEventListener('click',()=>{unlockAudio();openCam()});
+$('#bCamClose').addEventListener('click',closeCam);
+$('#bTorch').addEventListener('click',()=>{if(!track)return;torch=!torch;track.applyConstraints({advanced:[{torch}]}).catch(()=>{})});
+
+/* ---------- fotoğraftan ---------- */
+$('#fGal').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  openForm(null);$('#scanMsg').textContent='Barkod okunuyor…';
+  const url=URL.createObjectURL(f);let code=null;
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    await getDetector();
+    if(det){try{const r=await det.detect(img);if(r.length)code=r[0].rawValue}catch(e){}}
+    if(!code){await ensureZxing();
+      if(zxing)outer:for(const max of [1400,900,2000])for(const rot of [0,90]){const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k);cv.width=rot?h:w;cv.height=rot?w:h;cx.setTransform(1,0,0,1,0,0);if(rot){cx.translate(h,0);cx.rotate(Math.PI/2)}cx.drawImage(img,0,0,w,h);cx.setTransform(1,0,0,1,0,0);code=zxCanvas(cv);if(code)break outer}}
+  }catch(err){}finally{URL.revokeObjectURL(url)}
+  if(!code){$('#scanMsg').textContent='Barkod okunamadı. Daha yakın ve net bir fotoğraf dene ya da numarayı elle yaz.';return}
+  $('#iCode').value=code;fill(code);
+});
+
+/* ---------- form ---------- */
+async function fill(code){
+  $('#scanMsg').textContent='Barkod: '+code;
+  const p=await lookup(code);
+  if(p&&p.n){if(!$('#iName').value)$('#iName').value=p.n;$('#scanMsg').textContent='Barkod: '+code+' · ürün tanındı, SKT\'yi seç.'}
+  else $('#scanMsg').textContent='Barkod: '+code+' · yeni ürün, adını yaz.';
+}
+function checkSkt(){
+  const b=$('#sktWarn'),v=$('#iSkt').value;if(!v){b.classList.add('hid');return}
+  const n=left(v);
+  if(n>MAXD){b.classList.remove('hid');b.textContent='⚠ Taze listeye en fazla '+MAXD+' gün sonrası girilebilir. Bu tarih '+n+' gün sonra.';return}
+  if(n<-KEEP){b.classList.remove('hid');b.textContent='⚠ Bu tarih '+(-n)+' gün önce geçmiş. Ürünü raftan kaldır, listeye eklenmez.';return}
+  if(n>warn){b.classList.add('hid');return}
+  b.classList.remove('hid');b.textContent=n<0?'⚠ Bu ürünün tarihi '+(-n)+' gün önce geçmiş!':n===0?'⚠ Bu ürünün SKT\'si BUGÜN!':'⚠ Dikkat: SKT\'ye '+n+' gün kaldı!';
+}
+function nearAlert(it){const n=left(it.d);if(n>warn)return;$('#mTitle').textContent=n<0?'Tarihi geçmiş!':n===0?'SKT bugün!':'SKT yakın!';$('#mBody').textContent=(it.n||it.b||'Ürün')+': '+(n<0?(-n)+' gün önce geçti':n===0?'bugün son gün':'son '+n+' gün')+' (SKT '+trDate(it.d)+').';$('#modal').classList.remove('hid');beep();if(navigator.vibrate)navigator.vibrate([400,150,400,150,400]);$('#mOk').focus()}
+$('#mOk').addEventListener('click',()=>$('#modal').classList.add('hid'));
+function openForm(it){
+  edit=it;$('#form').classList.remove('hid');$('#fTitle').textContent=it?'Ürünü düzenle':'Ürün ekle';
+  $('#iCode').value=it?.b||'';$('#iName').value=it?.n||'';$('#iSkt').value=it?.d||'';$('#iQty').value=it?.q||1;
+  $('#scanMsg').textContent='';$('#fMsg').textContent='';$('#bDel').classList.toggle('hid',!it);checkSkt();
+  $('#form').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeForm(){$('#form').classList.add('hid');edit=null}
+$('#bManual').addEventListener('click',()=>{openForm(null);$('#iName').focus()});
+$('#quick').innerHTML=[[0,'Bugün'],[1,'Yarın'],[3,'3 gün'],[5,'5 gün'],[7,'7 gün']].map(([d,t])=>`<button type="button" data-d="${d}">${t}</button>`).join('');
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#iSkt').value=ymd(addDays(+b.dataset.d));checkSkt()});
+$('#iSkt').addEventListener('input',checkSkt);$('#iSkt').addEventListener('change',checkSkt);
+$('#bLook').addEventListener('click',()=>{const c=$('#iCode').value.trim();if(c)fill(c)});
+$('#iCode').addEventListener('change',()=>{const c=$('#iCode').value.trim();if(c)fill(c)});
+$('#bCancel').addEventListener('click',closeForm);
+$('#bSave').addEventListener('click',async()=>{
+  unlockAudio();
+  const d=$('#iSkt').value,n=$('#iName').value.trim().slice(0,60),b=$('#iCode').value.trim().slice(0,32);
+  if(!d){$('#fMsg').textContent='Son kullanma tarihini seç.';return}
+  const k=left(d);
+  if(k>MAXD){$('#fMsg').textContent='Taze listeye en fazla '+MAXD+' gün sonrasına kadar ürün eklenir.';return}
+  if(k<-KEEP){$('#fMsg').textContent='Tarihi '+KEEP+' günden fazla geçmiş ürün eklenmez.';return}
+  if(!n&&!b){$('#fMsg').textContent='Ürün adı ya da barkod gir.';return}
+  const it={id:edit?.id||newId(),b,n,d,q:Math.max(1,Math.min(999,parseInt($('#iQty').value)||1))};
+  $('#bSave').disabled=true;
+  try{await saveItem(it);closeForm();window.scrollTo({top:0,behavior:'smooth'});nearAlert(it)}catch(e){$('#fMsg').textContent='Kaydedilemedi: '+(e.message||e)}
+  $('#bSave').disabled=false;
+});
+$('#bDel').addEventListener('click',async()=>{if(!edit)return;try{await delItem(edit.id);closeForm()}catch(e){$('#fMsg').textContent='Silinemedi.'}});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)openForm(items.find(i=>i.id===b.dataset.id)||null)});
+function setFilter(f){filter=f;document.querySelectorAll('#filt button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));render()}
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{setFilter(b.dataset.f);if(b.closest('.cnt'))$('#filt').scrollIntoView({behavior:'smooth'})}));
+$('#q').addEventListener('input',render);
+$('#sWarn').addEventListener('change',()=>{warn=+$('#sWarn').value;LS.set('skt_warn_taze',warn);LS.set('skt_notified','');render()});
+$('#bTeam').addEventListener('click',()=>{const t=$('#sTeam').value.trim();if(t.length<6){$('#sTeam').focus();return}team=t;LS.set('skt_team',team);if(fs)subscribe();else render()});
+
+/* ---------- takvim (.ics) ---------- */
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+const icsDt=(d,h,m)=>ymd(d).replace(/-/g,'')+'T'+pad(h)+pad(m)+'00';
+const ev=(uid,d,h,m,sum,desc)=>['BEGIN:VEVENT','UID:'+uid+'@skt-taze','DTSTAMP:'+icsDt(new Date(),0,0),'DTSTART:'+icsDt(d,h,m),'DTEND:'+icsDt(d,h,m+15),'SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:PT0S','END:VALARM','END:VEVENT'];
+$('#bIcs').addEventListener('click',async()=>{
+  const t=today(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SKT Takip Taze//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];let c=0;
+  for(const i of items){if(!i.d)continue;const s=parse(i.d);if(s<t)continue;const nm=(i.n||i.b||'Ürün')+(i.q>1?' x'+i.q:''),ds='SKT '+trDate(i.d)+(i.b?' - Barkod '+i.b:'');
+    const w=new Date(s);w.setDate(w.getDate()-warn);if(w>=t){L.push(...ev(i.id+'-w',w,9,0,'SKT yaklaşıyor: '+nm,ds));c++}
+    L.push(...ev(i.id+'-d',s,8,30,'SKT BUGÜN: '+nm,ds));c++}
+  L.push('END:VCALENDAR');
+  if(!c){$('#sMsg').textContent='Takvime eklenecek, tarihi geçmemiş ürün yok.';return}
+  const file=new File([L.join('\r\n')],'skt-taze-alarmlari.ics',{type:'text/calendar'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad/.test(navigator.userAgent)){await navigator.share({files:[file],title:'SKT alarmları'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='skt-taze-alarmlari.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  $('#sMsg').textContent=c+' alarm hazırlandı. İnen dosyayı aç ve takvime ekle.';
+});
+
+/* ---------- kurulum ipucu ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+$('#instHint').textContent=standalone?'':/iPhone|iPad/.test(navigator.userAgent)?'Uygulama gibi kullanmak için: Safari\'de Paylaş düğmesi → “Ana Ekrana Ekle”.':'Uygulama gibi kullanmak için: Chrome menüsü (⋮) → “Ana ekrana ekle” ya da “Uygulamayı yükle”.';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{render();cleanup()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+/* ---------- başlangıç ---------- */
+function boot(){if(useCloud)startCloud();else startLocal()}
+if(useCloud&&!team)$('#setup').classList.remove('hid');else boot();
+$('#bStart').addEventListener('click',()=>{const t=$('#uTeam').value.trim();if(t.length<6){$('#uMsg').textContent='En az 6 karakterlik ekip kodunu yaz.';return}
+  team=t;LS.set('skt_team',team);$('#sTeam').value=team;$('#setup').classList.add('hid');boot()});
+}
+</script>
+</body>
+</html>

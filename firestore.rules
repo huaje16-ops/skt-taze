@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Ürünler: sadece barkod (b), ad (n), SKT (d) ve adet (q) tutulur.
+    match /teams/{team}/items/{id} {
+      allow read, delete: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['b', 'n', 'd', 'q'])
+        && request.resource.data.b is string && request.resource.data.b.size() <= 32
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60
+        && request.resource.data.d is string && request.resource.data.d.size() == 10
+        && request.resource.data.q is int && request.resource.data.q >= 1 && request.resource.data.q <= 999;
+    }
+    // Barkod → ürün adı eşleşmesi: ad (n) ve son kullanım günü (u).
+    match /teams/{team}/products/{code} {
+      allow read, delete: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['n', 'u'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60
+        && request.resource.data.u is string && request.resource.data.u.size() == 10;
+    }
+  }
+}

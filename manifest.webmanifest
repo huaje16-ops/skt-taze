@@ -1,0 +1,26 @@
+{
+  "name": "SKT Takip – Taze",
+  "short_name": "SKT Taze",
+  "description": "Taze ürünlerin son kullanma tarihlerini barkodla takip et.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f07d00",
+  "theme_color": "#f07d00",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
