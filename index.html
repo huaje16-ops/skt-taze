@@ -70,6 +70,14 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 .it .d b{display:block;font-size:28px}.it .d small{font-size:12px;font-weight:600}
 .it .n{display:block;font-weight:600;overflow-wrap:anywhere}
 .it .m{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:8px;align-items:stretch}
+.row .it{flex:1}
+.delbtn{flex:none;width:52px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--red);background:var(--card);border:1px solid var(--line)}
+.delbtn:active{background:var(--red);color:#fff}
+.mbox.ok{border-top-color:var(--or)}
+.mbtns{display:flex;gap:10px}
+.mbtns button{flex:1}
+.dangerbtn{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .empty{color:var(--mut);text-align:center;padding:28px 8px}
 .set p{margin:6px 0;font-size:15px;color:var(--mut)}
 .set .acts button{flex:1 1 200px}
@@ -171,6 +179,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 
 <div id="modal" class="modal hid" role="alertdialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div class="mic">!</div><h2 id="mTitle"></h2><p id="mBody"></p><button id="mOk" type="button" class="pri">Tamam</button></div></div>
 
+<div id="cdlg" class="modal hid" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="mbox ok"><h2 id="cTitle" style="color:var(--ink)">Ürün silinsin mi?</h2><p id="cBody"></p><div class="mbtns"><button id="cNo" type="button">Vazgeç</button><button id="cYes" type="button" class="dangerbtn">Sil</button></div></div></div>
 <div id="cam" class="hid">
   <video id="vid" playsinline muted autoplay></video>
   <div class="box"></div>
@@ -233,7 +242,7 @@ function render(){
   const fd=$('#filt button[data-f="disc"]');if(fd)fd.textContent='İndirimde'+(disc.length?' ('+disc.length+')':'');
   $('#catf').innerHTML=`<button type="button" data-c="" class="${catF?'':'on'}">Tümü<small>${base.length}</small></button>`+CATS.map(([c,t,sh])=>{const k=base.filter(i=>i.c===c).length;return `<button type="button" data-c="${c}" class="${catF===c?'on':''}">${sh}<small>${k}</small></button>`}).join('');
   l.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  $('#list').innerHTML=l.length?l.map(i=>{const s=status(i.d);return `<li><button class="it${i.i?' disc':''}" data-id="${esc(i.id)}" style="--c:${s.c}"><span class="d"><b>${esc(s.b)}</b><small>${esc(s.t)}</small></span><span><span class="n">${esc(i.n||'İsimsiz ürün')}${i.q>1?' × '+esc(i.q):''}${i.i?'<span class="tag">İndirimde</span>':''}</span><span class="m">SKT ${esc(trDate(i.d))}${i.c?' · '+esc(catName(i.c)):''}${i.b?' · '+esc(i.b):''}</span></span></button></li>`}).join(''):`<li class="empty">${filter==='disc'?'İndirime alınmış ürün yok. Bir ürüne dokunup “İndirime alındı” diyebilirsin.':filter==='soon'?'Yaklaşan ya da tarihi geçen ürün yok. “Barkod okut” ile ürün ekleyebilirsin.':'Liste boş.'}</li>`;
+  $('#list').innerHTML=l.length?l.map(i=>{const s=status(i.d);return `<li class="row"><button class="it${i.i?' disc':''}" data-id="${esc(i.id)}" style="--c:${s.c}"><span class="d"><b>${esc(s.b)}</b><small>${esc(s.t)}</small></span><span><span class="n">${esc(i.n||'İsimsiz ürün')}${i.q>1?' × '+esc(i.q):''}${i.i?'<span class="tag">İndirimde</span>':''}</span><span class="m">SKT ${esc(trDate(i.d))}${i.c?' · '+esc(catName(i.c)):''}${i.b?' · '+esc(i.b):''}</span></span></button><button class="delbtn" type="button" data-del="${esc(i.id)}" aria-label="${esc((i.n||'Ürün')+' sil')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></li>`}).join(''):`<li class="empty">${filter==='disc'?'İndirime alınmış ürün yok. Bir ürüne dokunup “İndirime alındı” diyebilirsin.':filter==='soon'?'Yaklaşan ya da tarihi geçen ürün yok. “Barkod okut” ile ürün ekleyebilirsin.':'Liste boş.'}</li>`;
   const a=$('#alert');
   if(exp.length||soon.length){a.classList.remove('hid');a.textContent=(exp.length?exp.length+' ürünün tarihi geçti, raftan kaldır. ':'')+(soon.length?soon.length+' ürünün SKT\'si '+warn+' gün içinde doluyor.':'')}else a.classList.add('hid');
   notifyDue(exp,soon.filter(i=>!i.i));
@@ -423,7 +432,11 @@ $('#bSave').addEventListener('click',async()=>{
 });
 $('#bDisc').addEventListener('click',async()=>{if(!edit)return;const it={...edit,i:edit.i?0:1};try{await saveItem(it);closeForm()}catch(e){$('#fMsg').textContent='Kaydedilemedi.'}});
 $('#bDel').addEventListener('click',async()=>{if(!edit)return;try{await delItem(edit.id);closeForm()}catch(e){$('#fMsg').textContent='Silinemedi.'}});
-$('#list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)openForm(items.find(i=>i.id===b.dataset.id)||null)});
+let delId=null;
+$('#list').addEventListener('click',e=>{const d=e.target.closest('.delbtn');if(d){const it=items.find(i=>i.id===d.dataset.del);if(!it)return;delId=it.id;$('#cBody').textContent=(it.n||it.b||'İsimsiz ürün')+' (SKT '+trDate(it.d)+') listeden silinecek. Bu işlem ekipteki herkesin listesinden de siler.';$('#cdlg').classList.remove('hid');$('#cNo').focus();return}const b=e.target.closest('.it');if(b)openForm(items.find(i=>i.id===b.dataset.id)||null)});
+$('#cNo').addEventListener('click',()=>{delId=null;$('#cdlg').classList.add('hid')});
+$('#cYes').addEventListener('click',async()=>{const id=delId;delId=null;$('#cdlg').classList.add('hid');if(!id)return;try{await delItem(id);if(edit&&edit.id===id)closeForm()}catch(e){alert0('Silinemedi, interneti kontrol et.')}});
+function alert0(t){const a=$('#alert');a.classList.remove('hid');a.textContent=t}
 function setFilter(f){filter=f;document.querySelectorAll('#filt button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));render()}
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{setFilter(b.dataset.f);if(b.closest('.cnt'))$('#filt').scrollIntoView({behavior:'smooth'})}));
 $('#q').addEventListener('input',render);
