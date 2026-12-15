@@ -51,10 +51,9 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .cats button{min-height:44px;font-size:14px;padding:0 4px;white-space:nowrap;letter-spacing:-.01em;border-radius:12px;font-weight:600}
 .cats button.on{background:var(--or);border-color:var(--or);color:#fff}
-#catf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-#catf button{min-height:44px;font-size:13px;line-height:1.15;padding:4px 4px;border:0;border-radius:0;border-left:1px solid var(--line);background:transparent;font-weight:600}
-#catf button:first-child{border-left:0}
-#catf button.on{background:var(--or);color:#fff}
+#catf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+#catf button{min-height:48px;font-size:13px;line-height:1.15;padding:4px;border-radius:12px;font-weight:600;white-space:nowrap}
+#catf button.on{background:var(--or);border-color:var(--or);color:#fff}
 #catf small{display:block;font-size:11px;font-weight:700;opacity:.8}
 .tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:var(--or);color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
 .it.disc{background:light-dark(#fff6ec,#2a2016)}
@@ -207,7 +206,7 @@ const trDate=s=>parse(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}
 const safe=c=>String(c).replace(/[^A-Za-z0-9_-]/g,'_');
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-const CATS=[['s','Süt & yoğurt','Süt'],['p','Peynir','Peynir'],['k','Şarküteri','Şarküteri']];
+const CATS=[['s','Süt & yoğurt','Süt & yoğurt'],['p','Peynir','Peynir'],['k','Şarküteri','Şarküteri'],['g','Paketli ürün','Paketli ürün'],['b','Paket ekmek','Paket ekmek']];
 const catName=c=>(CATS.find(x=>x[0]===c)||[])[1]||'';
 const norm=(id,x)=>({id,b:x.b||'',n:x.n||'',d:x.d||'',q:x.q||1,c:x.c||'',i:x.i?1:0});
 const pack=it=>{const o={b:it.b,n:it.n,d:it.d,q:it.q};if(it.c)o.c=it.c;if(it.i)o.i=1;return o};
