@@ -47,6 +47,12 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 .quick button{min-height:38px;font-size:14px;padding:0 12px;border-radius:19px}
 .msg{font-size:14px;margin-top:8px;color:var(--orD)}
 .del{color:var(--red)}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cats button{min-height:38px;font-size:14px;padding:0 12px;border-radius:19px}
+.cats button.on{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+#catf{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:10px}
+#catf button{flex:none;min-height:36px;font-size:13px;padding:0 12px;border-radius:18px}
+#catf button.on{background:var(--or);border-color:var(--or);color:#fff}
 .warnbox{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:15px}
 .tools{display:flex;gap:8px;margin-top:18px;overflow-x:auto;padding-bottom:4px}
 .tools button{flex:none;min-height:38px;border-radius:19px;font-size:14px}
@@ -108,6 +114,8 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
   </label>
   <div id="scanMsg" class="msg"></div>
   <label class="fl">Ürün adı<input id="iName" autocomplete="off" maxlength="60" placeholder="Örn. Tavuk göğüs 500 g"></label>
+  <div class="fl">Kategori</div>
+  <div class="cats" id="cats"></div>
   <div class="row">
     <label class="fl">Son kullanma tarihi<input id="iSkt" type="date"></label>
     <label class="fl">Adet<input id="iQty" type="number" min="1" max="999" inputmode="numeric" value="1"></label>
@@ -127,6 +135,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
   <button data-f="exp">Tarihi geçenler</button>
   <button data-f="all">Tümü</button>
 </div>
+<div id="catf"></div>
 <input id="q" type="search" placeholder="Ürün adı veya barkod ara">
 <ul id="list" class="list"></ul>
 
@@ -189,12 +198,14 @@ const trDate=s=>parse(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}
 const safe=c=>String(c).replace(/[^A-Za-z0-9_-]/g,'_');
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-const norm=(id,x)=>({id,b:x.b||'',n:x.n||'',d:x.d||'',q:x.q||1});
-const pack=it=>({b:it.b,n:it.n,d:it.d,q:it.q});
+const CATS=[['s','Süt & yoğurt'],['p','Peynir'],['e','Et & tavuk'],['k','Şarküteri'],['m','Meyve & sebze'],['f','Ekmek & fırın'],['d','Diğer']];
+const catName=c=>(CATS.find(x=>x[0]===c)||[])[1]||'';
+const norm=(id,x)=>({id,b:x.b||'',n:x.n||'',d:x.d||'',q:x.q||1,c:x.c||''});
+const pack=it=>{const o={b:it.b,n:it.n,d:it.d,q:it.q};if(it.c)o.c=it.c;return o};
 
 const CFG=window.FIREBASE_CONFIG||{};
 const useCloud=!!(CFG.apiKey&&CFG.projectId);
-let items=[],fs=null,unsub=null,filter='soon',edit=null,warn=+LS.get('skt_warn_taze',2),actx=null,cleaning=false;
+let items=[],fs=null,unsub=null,filter='soon',catF='',selCat='',edit=null,warn=+LS.get('skt_warn_taze',2),actx=null,cleaning=false;
 let team=LS.get('skt_team','');
 $('#sWarn').value=String(warn);$('#sTeam').value=team;
 $('#iSkt').min=ymd(addDays(-KEEP));$('#iSkt').max=ymd(addDays(MAXD));
@@ -207,9 +218,12 @@ function render(){
   $('#cExp').textContent=exp.length;$('#cSoon').textContent=soon.length;$('#cAll').textContent=vis.length;$('#lSoon').textContent=warn+' gün içinde';
   const q=$('#q').value.trim().toLocaleLowerCase('tr');
   let l=filter==='exp'?exp:filter==='soon'?[...exp,...soon]:vis.slice();
+  if(catF)l=l.filter(i=>i.c===catF);
   if(q)l=l.filter(i=>(i.n+' '+i.b).toLocaleLowerCase('tr').includes(q));
+  const base=filter==='exp'?exp:filter==='soon'?[...exp,...soon]:vis;
+  $('#catf').innerHTML=`<button type="button" data-c="" class="${catF?'':'on'}">Tüm kategoriler</button>`+CATS.map(([c,t])=>{const k=base.filter(i=>i.c===c).length;return `<button type="button" data-c="${c}" class="${catF===c?'on':''}">${t}${k?' ('+k+')':''}</button>`}).join('');
   l.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  $('#list').innerHTML=l.length?l.map(i=>{const s=status(i.d);return `<li><button class="it" data-id="${esc(i.id)}" style="--c:${s.c}"><span class="d"><b>${esc(s.b)}</b><small>${esc(s.t)}</small></span><span><span class="n">${esc(i.n||'İsimsiz ürün')}${i.q>1?' × '+esc(i.q):''}</span><span class="m">SKT ${esc(trDate(i.d))}${i.b?' · '+esc(i.b):''}</span></span></button></li>`}).join(''):`<li class="empty">${filter==='soon'?'Yaklaşan ya da tarihi geçen ürün yok. “Barkod okut” ile ürün ekleyebilirsin.':'Liste boş.'}</li>`;
+  $('#list').innerHTML=l.length?l.map(i=>{const s=status(i.d);return `<li><button class="it" data-id="${esc(i.id)}" style="--c:${s.c}"><span class="d"><b>${esc(s.b)}</b><small>${esc(s.t)}</small></span><span><span class="n">${esc(i.n||'İsimsiz ürün')}${i.q>1?' × '+esc(i.q):''}</span><span class="m">SKT ${esc(trDate(i.d))}${i.c?' · '+esc(catName(i.c)):''}${i.b?' · '+esc(i.b):''}</span></span></button></li>`}).join(''):`<li class="empty">${filter==='soon'?'Yaklaşan ya da tarihi geçen ürün yok. “Barkod okut” ile ürün ekleyebilirsin.':'Liste boş.'}</li>`;
   const a=$('#alert');
   if(exp.length||soon.length){a.classList.remove('hid');a.textContent=(exp.length?exp.length+' ürünün tarihi geçti, raftan kaldır. ':'')+(soon.length?soon.length+' ürünün SKT\'si '+warn+' gün içinde doluyor.':'')}else a.classList.add('hid');
   notifyDue(exp,soon);
@@ -258,8 +272,8 @@ function subscribe(){
     e=>{console.error(e);setMode('Liste okunamadı · ekip kodunu ve interneti kontrol et')});
 }
 async function saveItem(it){
-  if(fs){await col('items').doc(it.id).set(pack(it));if(it.b&&it.n)col('products').doc(safe(it.b)).set({n:it.n,u:ymd(today())}).catch(()=>{})}
-  else{items=items.filter(x=>x.id!==it.id).concat(it);LS.set('skt_taze',items);const p=LS.get('skt_taze_prod',{});if(it.b&&it.n){p[it.b]={n:it.n,u:ymd(today())};LS.set('skt_taze_prod',p)}render()}
+  if(fs){await col('items').doc(it.id).set(pack(it));if(it.b&&it.n){const pr={n:it.n,u:ymd(today())};if(it.c)pr.c=it.c;col('products').doc(safe(it.b)).set(pr).catch(()=>{})}}
+  else{items=items.filter(x=>x.id!==it.id).concat(it);LS.set('skt_taze',items);const p=LS.get('skt_taze_prod',{});if(it.b&&it.n){p[it.b]={n:it.n,u:ymd(today()),c:it.c||''};LS.set('skt_taze_prod',p)}render()}
 }
 async function delItem(id){if(fs)await col('items').doc(id).delete();else{items=items.filter(x=>x.id!==id);LS.set('skt_taze',items);render()}}
 /* tarihi 2 günden fazla geçenleri ve 60 gündür okutulmayan ürün adlarını sil */
@@ -280,7 +294,7 @@ async function cleanup(){
   }finally{cleaning=false}
 }
 async function lookup(code){
-  const k=items.find(i=>i.b===code&&i.n);if(k)return{n:k.n};
+  const k=items.find(i=>i.b===code&&i.n);if(k)return{n:k.n,c:k.c};
   if(fs){try{const s=await col('products').doc(safe(code)).get();if(s.exists)return s.data()}catch(e){}return null}
   return LS.get('skt_taze_prod',{})[code]||null;
 }
@@ -357,7 +371,7 @@ $('#fGal').addEventListener('change',async e=>{
 async function fill(code){
   $('#scanMsg').textContent='Barkod: '+code;
   const p=await lookup(code);
-  if(p&&p.n){if(!$('#iName').value)$('#iName').value=p.n;$('#scanMsg').textContent='Barkod: '+code+' · ürün tanındı, SKT\'yi seç.'}
+  if(p&&p.n){if(!$('#iName').value)$('#iName').value=p.n;if(p.c&&!selCat)setCat(p.c);$('#scanMsg').textContent='Barkod: '+code+' · ürün tanındı, SKT\'yi seç.'}
   else $('#scanMsg').textContent='Barkod: '+code+' · yeni ürün, adını yaz.';
 }
 function checkSkt(){
@@ -372,7 +386,7 @@ function nearAlert(it){const n=left(it.d);if(n>warn)return;$('#mTitle').textCont
 $('#mOk').addEventListener('click',()=>$('#modal').classList.add('hid'));
 function openForm(it){
   edit=it;$('#form').classList.remove('hid');$('#fTitle').textContent=it?'Ürünü düzenle':'Ürün ekle';
-  $('#iCode').value=it?.b||'';$('#iName').value=it?.n||'';$('#iSkt').value=it?.d||'';$('#iQty').value=it?.q||1;
+  $('#iCode').value=it?.b||'';$('#iName').value=it?.n||'';setCat(it?.c||'');$('#iSkt').value=it?.d||'';$('#iQty').value=it?.q||1;
   $('#scanMsg').textContent='';$('#fMsg').textContent='';$('#bDel').classList.toggle('hid',!it);checkSkt();
   $('#form').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -392,7 +406,7 @@ $('#bSave').addEventListener('click',async()=>{
   if(k>MAXD){$('#fMsg').textContent='Taze listeye en fazla '+MAXD+' gün sonrasına kadar ürün eklenir.';return}
   if(k<-KEEP){$('#fMsg').textContent='Tarihi '+KEEP+' günden fazla geçmiş ürün eklenmez.';return}
   if(!n&&!b){$('#fMsg').textContent='Ürün adı ya da barkod gir.';return}
-  const it={id:edit?.id||newId(),b,n,d,q:Math.max(1,Math.min(999,parseInt($('#iQty').value)||1))};
+  const it={id:edit?.id||newId(),b,n,d,q:Math.max(1,Math.min(999,parseInt($('#iQty').value)||1)),c:selCat};
   $('#bSave').disabled=true;
   try{await saveItem(it);closeForm();window.scrollTo({top:0,behavior:'smooth'});nearAlert(it)}catch(e){$('#fMsg').textContent='Kaydedilemedi: '+(e.message||e)}
   $('#bSave').disabled=false;
@@ -402,6 +416,10 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)ope
 function setFilter(f){filter=f;document.querySelectorAll('#filt button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));render()}
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{setFilter(b.dataset.f);if(b.closest('.cnt'))$('#filt').scrollIntoView({behavior:'smooth'})}));
 $('#q').addEventListener('input',render);
+function setCat(c){selCat=c;$('#cats').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+$('#cats').innerHTML=CATS.map(([c,t])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCat(selCat===b.dataset.c?'':b.dataset.c)});
+$('#catf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;catF=b.dataset.c;render()});
 $('#sWarn').addEventListener('change',()=>{warn=+$('#sWarn').value;LS.set('skt_warn_taze',warn);LS.set('skt_notified','');render()});
 $('#bTeam').addEventListener('click',()=>{const t=$('#sTeam').value.trim();if(t.length<6){$('#sTeam').focus();return}team=t;LS.set('skt_team',team);if(fs)subscribe();else render()});
 

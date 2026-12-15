@@ -1,23 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ürünler: sadece barkod (b), ad (n), SKT (d) ve adet (q) tutulur.
+    // Ürünler: barkod (b), ad (n), SKT (d), adet (q) ve isteğe bağlı tek harflik kategori (c).
     match /teams/{team}/items/{id} {
       allow read, delete: if request.auth != null;
       allow create, update: if request.auth != null
-        && request.resource.data.keys().hasOnly(['b', 'n', 'd', 'q'])
+        && request.resource.data.keys().hasOnly(['b', 'n', 'd', 'q', 'c'])
         && request.resource.data.b is string && request.resource.data.b.size() <= 32
         && request.resource.data.n is string && request.resource.data.n.size() <= 60
         && request.resource.data.d is string && request.resource.data.d.size() == 10
-        && request.resource.data.q is int && request.resource.data.q >= 1 && request.resource.data.q <= 999;
+        && request.resource.data.q is int && request.resource.data.q >= 1 && request.resource.data.q <= 999
+        && (!('c' in request.resource.data) || (request.resource.data.c is string && request.resource.data.c.size() == 1));
     }
-    // Barkod → ürün adı eşleşmesi: ad (n) ve son kullanım günü (u).
+    // Barkod -> ürün adı eşleşmesi: ad (n), son kullanım günü (u), isteğe bağlı kategori (c).
     match /teams/{team}/products/{code} {
       allow read, delete: if request.auth != null;
       allow create, update: if request.auth != null
-        && request.resource.data.keys().hasOnly(['n', 'u'])
+        && request.resource.data.keys().hasOnly(['n', 'u', 'c'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 60
-        && request.resource.data.u is string && request.resource.data.u.size() == 10;
+        && request.resource.data.u is string && request.resource.data.u.size() == 10
+        && (!('c' in request.resource.data) || (request.resource.data.c is string && request.resource.data.c.size() == 1));
     }
   }
 }
