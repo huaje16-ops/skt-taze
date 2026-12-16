@@ -50,6 +50,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 .del{color:var(--red)}
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .cats button{min-height:44px;font-size:14px;padding:0 4px;white-space:nowrap;letter-spacing:-.01em;border-radius:12px;font-weight:600}
+.cats.need button{border-color:var(--red);border-width:2px}
 .cats button.on{background:var(--or);border-color:var(--or);color:#fff}
 #catf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 #catf button{min-height:48px;font-size:13px;line-height:1.15;padding:4px;border-radius:12px;font-weight:600;white-space:nowrap}
@@ -128,7 +129,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
   </label>
   <div id="scanMsg" class="msg"></div>
   <label class="fl">Ürün adı<input id="iName" autocomplete="off" maxlength="60" placeholder="Örn. Ayran 1 L"></label>
-  <div class="fl">Kategori</div>
+  <div class="fl">Kategori <span style="color:var(--red)">*</span></div>
   <div class="cats" id="cats"></div>
   <div class="row">
     <label class="fl">Son kullanma tarihi<input id="iSkt" type="date"></label>
@@ -174,7 +175,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
   <div class="acts"><button id="bTeam" type="button">Ekip kodunu değiştir</button></div>
   <p id="instHint"></p>
 </section>
-<p class="foot">Taze liste: en fazla 20 gün sonrasına kadar SKT girilir. Tarihi geçen ürün 2 gün kırmızı görünür, sonra kendiliğinden silinir. Kırmızı: geçti ya da bugün · Sarı: uyarı süresi içinde · Yeşil: zamanı var.</p>
+<p class="foot">Taze liste: en fazla 3 ay (90 gün) sonrasına kadar SKT girilir. Tarihi geçen ürün 2 gün kırmızı görünür, sonra kendiliğinden silinir. Kırmızı: geçti ya da bugün · Sarı: uyarı süresi içinde · Yeşil: zamanı var.</p>
 </main>
 
 <div id="modal" class="modal hid" role="alertdialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div class="mic">!</div><h2 id="mTitle"></h2><p id="mBody"></p><button id="mOk" type="button" class="pri">Tamam</button></div></div>
@@ -201,7 +202,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 <script src="config.js"></script>
 <script>
 {
-const MAXD=20,KEEP=2,PROD_DAYS=60;
+const MAXD=90,KEEP=2,PROD_DAYS=120;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -396,7 +397,7 @@ async function fill(code){
 function checkSkt(){
   const b=$('#sktWarn'),v=$('#iSkt').value;if(!v){b.classList.add('hid');return}
   const n=left(v);
-  if(n>MAXD){b.classList.remove('hid');b.textContent='⚠ Taze listeye en fazla '+MAXD+' gün sonrası girilebilir. Bu tarih '+n+' gün sonra.';return}
+  if(n>MAXD){b.classList.remove('hid');b.textContent='⚠ Taze listeye en fazla 3 ay ('+MAXD+' gün) sonrası girilebilir. Bu tarih '+n+' gün sonra.';return}
   if(n<-KEEP){b.classList.remove('hid');b.textContent='⚠ Bu tarih '+(-n)+' gün önce geçmiş. Ürünü raftan kaldır, listeye eklenmez.';return}
   if(n>warn){b.classList.add('hid');return}
   b.classList.remove('hid');b.textContent=n<0?'⚠ Bu ürünün tarihi '+(-n)+' gün önce geçmiş!':n===0?'⚠ Bu ürünün SKT\'si BUGÜN!':'⚠ Dikkat: SKT\'ye '+n+' gün kaldı!';
@@ -405,13 +406,13 @@ function nearAlert(it){const n=left(it.d);if(n>warn)return;$('#mTitle').textCont
 $('#mOk').addEventListener('click',()=>$('#modal').classList.add('hid'));
 function openForm(it){
   edit=it;$('#form').classList.remove('hid');$('#fTitle').textContent=it?'Ürünü düzenle':'Ürün ekle';
-  $('#iCode').value=it?.b||'';$('#iName').value=it?.n||'';setCat(it?.c||'');$('#iSkt').value=it?.d||'';$('#iQty').value=it?.q||1;
+  $('#iCode').value=it?.b||'';$('#iName').value=it?.n||'';setCat(it?it.c||'':catF||'');$('#cats').classList.remove('need');$('#iSkt').value=it?.d||'';$('#iQty').value=it?.q||1;
   $('#scanMsg').textContent='';$('#fMsg').textContent='';$('#bDel').classList.toggle('hid',!it);$('#bDisc').classList.toggle('hid',!it);$('#bDisc').classList.toggle('on',!!it?.i);$('#bDisc').textContent=it?.i?'İndirimden çıkar':'İndirime alındı';checkSkt();
   $('#form').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function closeForm(){$('#form').classList.add('hid');edit=null}
 $('#bManual').addEventListener('click',()=>{openForm(null);$('#iName').focus()});
-$('#quick').innerHTML=[[0,'Bugün'],[1,'Yarın'],[3,'3 gün'],[5,'5 gün'],[7,'7 gün']].map(([d,t])=>`<button type="button" data-d="${d}">${t}</button>`).join('');
+$('#quick').innerHTML=[[0,'Bugün'],[1,'Yarın'],[3,'3 gün'],[7,'7 gün'],[30,'1 ay']].map(([d,t])=>`<button type="button" data-d="${d}">${t}</button>`).join('');
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#iSkt').value=ymd(addDays(+b.dataset.d));checkSkt()});
 $('#iSkt').addEventListener('input',checkSkt);$('#iSkt').addEventListener('change',checkSkt);
 $('#bLook').addEventListener('click',()=>{const c=$('#iCode').value.trim();if(c)fill(c)});
@@ -422,9 +423,10 @@ $('#bSave').addEventListener('click',async()=>{
   const d=$('#iSkt').value,n=$('#iName').value.trim().slice(0,60),b=$('#iCode').value.trim().slice(0,32);
   if(!d){$('#fMsg').textContent='Son kullanma tarihini seç.';return}
   const k=left(d);
-  if(k>MAXD){$('#fMsg').textContent='Taze listeye en fazla '+MAXD+' gün sonrasına kadar ürün eklenir.';return}
+  if(k>MAXD){$('#fMsg').textContent='Taze listeye en fazla 3 ay ('+MAXD+' gün) sonrasına kadar ürün eklenir.';return}
   if(k<-KEEP){$('#fMsg').textContent='Tarihi '+KEEP+' günden fazla geçmiş ürün eklenmez.';return}
   if(!n&&!b){$('#fMsg').textContent='Ürün adı ya da barkod gir.';return}
+  if(!selCat){$('#fMsg').textContent='Kategori seç.';$('#cats').classList.add('need');$('#cats').scrollIntoView({behavior:'smooth',block:'center'});return}
   const it={id:edit?.id||newId(),b,n,d,q:Math.max(1,Math.min(999,parseInt($('#iQty').value)||1)),c:selCat,i:edit?.i||0};
   $('#bSave').disabled=true;
   try{await saveItem(it);closeForm();window.scrollTo({top:0,behavior:'smooth'});nearAlert(it)}catch(e){$('#fMsg').textContent='Kaydedilemedi: '+(e.message||e)}
@@ -440,7 +442,7 @@ function alert0(t){const a=$('#alert');a.classList.remove('hid');a.textContent=t
 function setFilter(f){filter=f;document.querySelectorAll('#filt button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));render()}
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{setFilter(b.dataset.f);if(b.closest('.cnt'))$('#filt').scrollIntoView({behavior:'smooth'})}));
 $('#q').addEventListener('input',render);
-function setCat(c){selCat=c;$('#cats').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+function setCat(c){selCat=c;if(c)$('#cats').classList.remove('need');$('#cats').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
 $('#cats').innerHTML=CATS.map(([c,t])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCat(selCat===b.dataset.c?'':b.dataset.c)});
 $('#catf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;catF=b.dataset.c;render()});
