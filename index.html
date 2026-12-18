@@ -100,6 +100,7 @@ li.row .it{flex:1}
 .bfile{margin-top:8px;min-height:46px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer;padding:0 12px;text-align:center}
 .bphoto{background:#2a1a10;border-color:#7c3a12;color:var(--orD)}
 #bText{margin-top:8px}
+.cathint{font-weight:600;color:var(--orD);font-size:12px}
 .bsum{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:14px;font-weight:600}
 .bprev{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto;display:grid;gap:4px}
 .bprev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:13px}
@@ -170,7 +171,7 @@ li.row .it{flex:1}
   <label class="bfile bphoto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span id="bPhotoLbl">Excel ekranının fotoğrafından oku</span><input id="bPhoto" class="hid" type="file" accept="image/*"></label>
   <label class="bfile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span id="bFileLbl">Excel / CSV dosyası seç</span><input id="bFile" class="hid" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>
   <textarea id="bText" rows="5" placeholder="05060513	MİGROS MOZAİK PASTA 150 G	04/01/2027"></textarea>
-  <div class="fl">Bu ürünlerin kategorisi <span style="color:var(--red)">*</span></div>
+  <div class="fl">Kategori (Otomatik: ürün adına göre seçilir)</div>
   <div class="cats" id="bCats"></div>
   <div id="bSum" class="bsum hid"></div>
   <ul id="bPrev" class="bprev"></ul>
@@ -188,7 +189,7 @@ li.row .it{flex:1}
   </label>
   <div id="scanMsg" class="msg"></div>
   <label class="fl">Ürün adı<input id="iName" autocomplete="off" maxlength="60" placeholder="Örn. Ayran 1 L"></label>
-  <div class="fl">Kategori <span style="color:var(--red)">*</span></div>
+  <div class="fl">Kategori <span style="color:var(--red)">*</span> <span id="catHint" class="cathint"></span></div>
   <div class="cats" id="cats"></div>
   <div class="row">
     <label class="fl">Son kullanma tarihi<input id="iSkt" type="date"></label>
@@ -286,6 +287,17 @@ let items=[],fs=null,unsub=null,filter='soon',catF='',selCat='',edit=null,warn=M
 let team=LS.get('skt_team','');
 $('#sWarn').value=String(warn);$('#sTeam').value=team;
 $('#iSkt').min=ymd(addDays(-KEEP));$('#iSkt').max=ymd(addDays(MAXD));
+
+/* ---------- kategori tahmini (ürün adından) ---------- */
+const trn=t=>' '+String(t||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/i̇/g,'i').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ü/g,'u').replace(/[^a-z0-9%]+/g,' ')+' ';
+const KW=[
+ ['p',[' peynir',' kasar',' lor ',' cokelek',' labne',' tulum',' hellim',' mozzarella',' mozarella',' parmesan',' cheddar',' gouda',' ezine',' dil peyn',' orgu',' la vache',' ucgen',' feta',' rokfor',' gravyer',' kecik',' krem peyn',' beyaz 1',' beyaz 2',' beyaz 3',' beyaz 4',' beyaz 5',' beyaz 6',' beyaz 7',' beyaz 8',' beyaz 9',' beyaz kg',' pinar beyaz']],
+ ['b',[' ekmek',' ekmeg',' tost ',' lavas',' bazlama',' pide ',' simit',' tortilla',' wrap ',' baget',' somun',' hamburger ekm',' sandvic',' durum ']],
+ ['k',[' sucuk',' salam',' sosis',' jambon',' pastirma',' kavurma',' fume',' hindi',' doner',' kofte',' kasap',' et ',' tavuk',' pilic',' kangal',' kokorec',' biftek',' kiyma',' bonfile',' antrikot',' burger kof']],
+ ['s',[' sut',' yogurt',' ayran',' kefir',' quark',' krema',' kaymak',' tereyag',' puding',' sutlac',' suzme',' probiyotik',' milk',' activia',' danone',' laktozsuz',' sek ',' icecek yog']]
+];
+function guessCat(name){const t=trn(name);let best='g',pos=-1;for(const [c,ws] of KW)for(const w of ws){const i=t.lastIndexOf(w);if(i>pos){pos=i;best=c}}return best}
+function knownCat(code){if(!code)return '';const k=items.find(i=>i.b===code&&i.c);return k?k.c:''}
 
 /* ---------- liste ---------- */
 function status(s){const n=left(s);if(n<0)return{c:'var(--red)',b:Math.abs(n),t:'gün geçti'};if(n===0)return{c:'var(--red)',b:'!',t:'BUGÜN'};if(n<=warn)return{c:'var(--yel)',b:n,t:'gün kaldı'};return{c:'var(--grn)',b:n,t:'gün kaldı'}}
@@ -454,7 +466,7 @@ async function fill(code){
   code=cleanCode(code);$('#iCode').value=code;
   $('#scanMsg').textContent=codeLbl(code);
   const p=await lookup(code);
-  if(p&&p.n){if(!$('#iName').value)$('#iName').value=p.n;if(p.c&&!selCat)setCat(p.c);$('#scanMsg').textContent=codeLbl(code)+' · ürün tanındı, SKT\'yi seç.'}
+  if(p&&p.n){if(!$('#iName').value)$('#iName').value=p.n;if(p.c&&!catManual){setCat(p.c);$('#catHint').textContent='· bu ürün için kayıtlı kategori'}else autoCat();$('#scanMsg').textContent=codeLbl(code)+' · ürün tanındı, SKT\'yi seç.'}
   else $('#scanMsg').textContent=codeLbl(code)+' · yeni ürün, adını yaz.';
 }
 function checkSkt(){
@@ -469,7 +481,7 @@ function nearAlert(it){const n=left(it.d);if(n>warn)return;$('#mTitle').textCont
 $('#mOk').addEventListener('click',()=>$('#modal').classList.add('hid'));
 function openForm(it){
   edit=it;$('#form').classList.remove('hid');$('#fTitle').textContent=it?'Ürünü düzenle':'Ürün ekle';
-  $('#iCode').value=it?.b||'';$('#iName').value=it?.n||'';setCat(it?it.c||'':catF||'');$('#cats').classList.remove('need');$('#iSkt').value=it?.d||'';$('#iQty').value=it?.q||1;
+  $('#iCode').value=it?.b||'';$('#iName').value=it?.n||'';setCat(it?it.c||'':catF||'');catManual=!!(it||catF);$('#catHint').textContent='';$('#cats').classList.remove('need');$('#iSkt').value=it?.d||'';$('#iQty').value=it?.q||1;
   $('#scanMsg').textContent='';$('#fMsg').textContent='';$('#bDel').classList.toggle('hid',!it);$('#bDisc').classList.toggle('hid',!it);$('#bDisc').classList.toggle('on',!!it?.i);$('#bDisc').textContent=it?.i?'İndirimden çıkar':'İndirime alındı';checkSkt();
   $('#form').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -507,17 +519,21 @@ document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>
 $('#q').addEventListener('input',render);
 function setCat(c){selCat=c;if(c)$('#cats').classList.remove('need');$('#cats').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
 $('#cats').innerHTML=CATS.map(([c,t])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCat(selCat===b.dataset.c?'':b.dataset.c)});
+let catManual=false;
+function autoCat(){if(catManual||edit)return;const n=$('#iName').value.trim();if(!n)return;const c=knownCat(cleanCode($('#iCode').value))||guessCat(n);setCat(c);$('#catHint').textContent='· otomatik seçildi, değiştirebilirsin'}
+$('#iName').addEventListener('input',autoCat);
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){catManual=true;$('#catHint').textContent='';setCat(selCat===b.dataset.c?'':b.dataset.c)}});
 $('#catf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;catF=b.dataset.c;render()});
 $('#sWarn').addEventListener('change',()=>{warn=+$('#sWarn').value;LS.set('skt_warn_taze',warn);LS.set('skt_notified','');render()});
 $('#bTeam').addEventListener('click',()=>{const t=$('#sTeam').value.trim();if(t.length<6){$('#sTeam').focus();return}team=t;LS.set('skt_team',team);if(fs)subscribe();else render()});
 
 /* ---------- Excel'den toplu ekleme ---------- */
-let bRows=[],bCat='';
-$('#bCats').innerHTML=CATS.map(([c,t])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
+let bRows=[],bCat='auto';
+$('#bCats').innerHTML=`<button type="button" data-c="auto" class="on">Otomatik</button>`+CATS.map(([c,t])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
+const rowCat=r=>bCat!=='auto'?bCat:(knownCat(r.b)||guessCat(r.n));
 function setBCat(c){bCat=c;$('#bCats').classList.remove('need');$('#bCats').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));bRender()}
-$('#bCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBCat(bCat===b.dataset.c?'':b.dataset.c)});
-$('#bBulk').addEventListener('click',()=>{closeForm();$('#bulk').classList.remove('hid');if(!bCat&&catF)setBCat(catF);$('#bulk').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#bCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBCat(bCat===b.dataset.c?'auto':b.dataset.c)});
+$('#bBulk').addEventListener('click',()=>{closeForm();$('#bulk').classList.remove('hid');bRender();$('#bulk').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#bClose').addEventListener('click',()=>{$('#bulk').classList.add('hid')});
 const pad2=n=>String(n).padStart(2,'0');
 function toYmd(d,m,y){d=+d;m=+m;y=+y;if(y<100)y+=2000;if(!(d>=1&&d<=31&&m>=1&&m<=12&&y>=2000&&y<=2100))return '';const t=new Date(y,m-1,d);if(t.getMonth()!==m-1)return '';return y+'-'+pad2(m)+'-'+pad2(d)}
@@ -550,7 +566,7 @@ function bStatus(r){
 }
 function bRender(){
   const st=bRows.map(bStatus),ok=st.filter(s=>s.ok).length,skip=bRows.length-ok;
-  $('#bPrev').innerHTML=bRows.map((r,i)=>`<li><span><span class="bn">${esc(r.n||'İsimsiz ürün')}</span><span class="bm">${esc(r.b?codeLbl(r.b)+' · ':'')}SKT ${esc(trDate(r.d))}</span></span><span class="bs ${st[i].c}">${esc(st[i].ok?'✓ '+st[i].t:'✗ '+st[i].t)}</span></li>`).join('');
+  $('#bPrev').innerHTML=bRows.map((r,i)=>`<li><span><span class="bn">${esc(r.n||'İsimsiz ürün')}</span><span class="bm">${esc(r.b?codeLbl(r.b)+' · ':'')}SKT ${esc(trDate(r.d))} · ${esc(catName(rowCat(r)))}</span></span><span class="bs ${st[i].c}">${esc(st[i].ok?'✓ '+st[i].t:'✗ '+st[i].t)}</span></li>`).join('');
   const s=$('#bSum');
   if(!bRows.length){s.classList.add('hid');$('#bAdd').disabled=true;$('#bAdd').textContent='Ürünleri ekle';return}
   s.classList.remove('hid');
@@ -576,8 +592,7 @@ $('#bFile').addEventListener('change',async e=>{
   }catch(err){$('#bMsg').textContent='Dosya okunamadı. Excel\'de satırları kopyalayıp yukarıdaki kutuya yapıştırmayı dene.'}
 });
 $('#bAdd').addEventListener('click',async()=>{
-  if(!bCat){$('#bMsg').textContent='Önce kategori seç.';$('#bCats').classList.add('need');return}
-  const add=bRows.filter(r=>bStatus(r).ok).map(r=>({id:newId()+Math.random().toString(36).slice(2,4),b:r.b,n:r.n,d:r.d,q:1,c:bCat}));
+  const add=bRows.filter(r=>bStatus(r).ok).map(r=>({id:newId()+Math.random().toString(36).slice(2,4),b:r.b,n:r.n,d:r.d,q:1,c:rowCat(r)}));
   if(!add.length)return;
   $('#bAdd').disabled=true;$('#bMsg').textContent='Ekleniyor…';
   try{
