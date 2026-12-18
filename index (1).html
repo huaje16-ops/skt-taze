@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SKT Takip – Taze</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1116">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SKT Taze">
+<style>
+/* B2 · Grafit ve turuncu halka */
+:root{color-scheme:dark;--bg:#0e1116;--card:#161b23;--card2:#1e2530;--ink:#f1f5f9;--mut:#94a3b8;--line:#232b38;--line2:#263041;--or:#f97316;--orInk:#1a0e05;--orD:#fdba74;--red:#f87171;--yel:#fb923c;--grn:#4ade80}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:14px;border:1px solid var(--line2);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--or);outline-offset:2px}
+input,select{width:100%;min-height:50px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink);padding:8px 14px;-webkit-appearance:none;appearance:none}
+input::placeholder{color:#64748b}
+input[type=date]{color-scheme:dark}
+.hid{display:none!important}
+/* üst kısım */
+.top{padding:calc(20px + env(safe-area-inset-top)) 0 4px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.eyebrow{display:block;font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.06em}
+.top h1{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.team{font-size:12px;font-weight:700;color:#cbd5e1;border:1px solid var(--line2);padding:7px 11px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.mode{margin:4px 0 0;font-size:12px;color:var(--mut)}
+.sum{margin-top:14px;padding:16px;border-radius:24px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:16px}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--or) 0 var(--p,0%),var(--line2) var(--p,0%) 100%);display:flex;align-items:center;justify-content:center;flex:none}
+.ring>div{width:76px;height:76px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:28px;line-height:1;font-weight:800}
+.ring span{font-size:11px;font-weight:700;color:var(--orD)}
+.srows{flex:1;display:flex;flex-direction:column;gap:2px}
+.srows button{display:flex;justify-content:space-between;align-items:center;min-height:36px;border:0;background:none;padding:0 6px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink)}
+.srows button:active{background:var(--card2)}
+.srows b{font-size:16px;font-weight:800}
+.srows .r{color:var(--red)}.srows .o{color:var(--orD)}.srows .m{color:var(--mut)}
+.acts2{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:8px}
+.scanb{height:56px;border:0;border-radius:16px;background:var(--or);color:var(--orInk);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.sq{height:56px;border-radius:16px;border:1px solid var(--line2);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.scanb svg,.sq svg{width:22px;height:22px}
+.alert{margin-top:12px;background:#2a1a10;border:1px solid #7c3a12;color:#fed7aa;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600}
+/* kartlar ve form */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px;margin-top:16px}
+.card h2{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px}
+.fl{display:block;margin-top:12px;font-size:13px;font-weight:600;color:var(--mut)}
+.fl input,.fl select{margin-top:6px}
+#form input,#form select{background:var(--card2)}
+.bc{display:flex;gap:8px}.bc input{flex:1}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.pri{background:var(--or);border-color:var(--or);color:var(--orInk);font-weight:800;flex:1}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.cats button{min-height:44px;font-size:13px;padding:0 4px;border-radius:12px;font-weight:700;white-space:nowrap;background:var(--card2);color:#cbd5e1}
+.cats button.on{background:#2a1a10;border-color:var(--or);color:var(--orD)}
+.cats.need button{border-color:var(--red);border-width:2px}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.quick button{min-height:40px;font-size:13px;padding:0 2px;border-radius:10px;white-space:nowrap;background:var(--card2);color:#cbd5e1}
+.msg{font-size:14px;margin-top:8px;color:var(--orD)}
+.del{color:var(--red)}
+.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#2a1a10;border:1px solid #7c3a12;color:var(--orD);font-size:11px;font-weight:800;vertical-align:middle}
+.it.disc{border-color:#7c3a12}
+#bDisc{flex:1 1 100%;font-weight:700;border-color:#7c3a12;color:var(--orD);background:#2a1a10}
+#bDisc.on{background:var(--or);color:var(--orInk)}
+.warnbox{margin-top:10px;padding:12px 14px;border-radius:14px;background:#3b1414;border:1px solid #7f1d1d;color:#fecaca;font-weight:700;font-size:14px}
+/* liste */
+.tools{display:flex;gap:18px;margin-top:20px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tools button{flex:none;min-height:42px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:0 0 6px;font-size:14px;font-weight:700;color:#64748b}
+.tools button.on{color:#fff;border-bottom-color:var(--or)}
+#catf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+#catf button{min-height:46px;font-size:13px;line-height:1.15;padding:4px;border-radius:12px;font-weight:700;white-space:nowrap;color:#cbd5e1}
+#catf button.on{background:#2a1a10;border-color:var(--or);color:var(--orD)}
+#catf small{display:block;font-size:11px;font-weight:700;opacity:.75}
+#q{margin-top:10px}
+.list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.row.li{display:flex}
+li.row{display:flex;gap:8px;align-items:stretch}
+li.row .it{flex:1}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;width:100%;min-height:72px}
+.it .d{width:52px;height:52px;border-radius:13px;border:2px solid var(--c);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.it .d b{font-size:19px;font-weight:800}
+.it .d small{font-size:9px;font-weight:800;margin-top:2px;letter-spacing:.02em}
+.it .n{display:block;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.it .m{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.delbtn{flex:none;width:48px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:14px;color:var(--mut);background:var(--card);border:1px solid var(--line)}
+.delbtn:active{background:#3b1414;color:var(--red)}
+.bulkbtn{margin-top:8px;width:100%;min-height:46px;border-radius:14px;border:1px dashed var(--line2);background:transparent;color:#cbd5e1;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.bhelp{margin:4px 0 10px;font-size:14px;color:#cbd5e1}
+#bText{width:100%;min-height:110px;border:1px solid var(--line2);border-radius:14px;background:var(--card2);color:var(--ink);padding:10px 12px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.bfile{margin-top:8px;min-height:46px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer;padding:0 12px;text-align:center}
+.bphoto{background:#2a1a10;border-color:#7c3a12;color:var(--orD)}
+#bText{margin-top:8px}
+.bsum{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:14px;font-weight:600}
+.bprev{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto;display:grid;gap:4px}
+.bprev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:13px}
+.bprev .bn{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bprev .bm{display:block;color:var(--mut);font-size:12px}
+.bprev .bs{font-size:12px;font-weight:800;white-space:nowrap}
+.bprev .ok{color:var(--grn)}.bprev .no{color:var(--red)}.bprev .wn{color:var(--orD)}
+.empty{color:var(--mut);text-align:center;padding:28px 8px}
+.set p{margin:8px 0;font-size:14px;color:var(--mut)}
+.set .acts button{flex:1 1 200px}
+.foot{font-size:12px;color:#64748b;margin:16px 0 40px}
+/* pencereler */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(3,6,10,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.mbox{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:22px;padding:24px 20px;max-width:360px;width:100%;text-align:center;animation:pop .25s ease-out}
+.mbox.ok{text-align:left}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.mbox h2{margin:12px 0 6px;font-size:24px;line-height:1.15;color:var(--red)}
+.mbox.ok h2{margin-top:0}
+.mbox p{margin:0 0 18px;font-size:16px;color:#cbd5e1}
+.mbox button{width:100%}
+.mbtns{display:flex;gap:10px}.mbtns button{flex:1}
+.dangerbtn{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:800}
+.mic{width:60px;height:60px;border-radius:50%;border:3px solid var(--red);color:var(--red);font-size:32px;font-weight:800;line-height:54px;margin:0 auto}
+/* kamera */
+#cam{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam .box{position:absolute;left:8%;right:8%;top:32%;height:22%;border:3px solid var(--or);border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+#cam .box::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--or);animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+#cam .ui{position:relative;margin-top:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px}
+#cam .ui button{flex:1;background:rgba(22,27,35,.92);color:#fff;border:1px solid var(--line2);font-weight:700}
+#cam .hint{position:absolute;top:calc(20px + env(safe-area-inset-top));left:16px;right:16px;color:#fff;text-align:center;font-weight:700;text-shadow:0 1px 3px #000}
+#setup{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(40px + env(safe-area-inset-top)) 0 24px}
+#setup h2{font-size:28px;margin:0 0 8px;font-weight:800}
+#setup p{color:#cbd5e1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="hrow">
+    <div><span class="eyebrow">TAZE REYON</span><h1>SKT Takip</h1></div>
+    <span class="team" id="teamChip"></span>
+  </div>
+  <p id="mode" class="mode">Yükleniyor…</p>
+  <div class="sum">
+    <div class="ring" id="ring"><div><b id="cUrg">0</b><span>acil</span></div></div>
+    <div class="srows">
+      <button type="button" data-f="exp"><span class="r">Tarihi geçti</span><b id="cExp">0</b></button>
+      <button type="button" data-f="soon"><span class="o" id="lSoon">2 gün içinde</span><b id="cSoon">0</b></button>
+      <button type="button" data-f="all"><span class="m">Toplam</span><b id="cAll">0</b></button>
+    </div>
+  </div>
+  <div class="acts2">
+    <button id="bScan" class="scanb" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 9v6M10 9v6M13 9v6M17 9v6"/></svg>Barkod okut</button>
+    <label class="sq" aria-label="Fotoğraftan barkod oku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><input id="fGal" class="hid" type="file" accept="image/*"></label>
+    <button id="bManual" class="sq" type="button" aria-label="Elle ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <button id="bBulk" class="bulkbtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Excel'den toplu ekle</button>
+  <div id="alert" class="alert hid"></div>
+</div></header>
+
+<main class="wrap">
+<section id="bulk" class="card hid">
+  <h2>Excel'den toplu ekle</h2>
+  <p class="bhelp">Excel ekranının <b>fotoğrafını</b> çek, Excel/CSV dosyasını seç ya da <b>Mal No</b>, <b>Mal Adı</b>, <b>SKT</b> sütunlarını kopyalayıp aşağıya yapıştır. Okunan satırları kutuda kontrol edip düzeltebilirsin.</p>
+  <label class="bfile bphoto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span id="bPhotoLbl">Excel ekranının fotoğrafından oku</span><input id="bPhoto" class="hid" type="file" accept="image/*"></label>
+  <label class="bfile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span id="bFileLbl">Excel / CSV dosyası seç</span><input id="bFile" class="hid" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>
+  <textarea id="bText" rows="5" placeholder="05060513	MİGROS MOZAİK PASTA 150 G	04/01/2027"></textarea>
+  <div class="fl">Bu ürünlerin kategorisi <span style="color:var(--red)">*</span></div>
+  <div class="cats" id="bCats"></div>
+  <div id="bSum" class="bsum hid"></div>
+  <ul id="bPrev" class="bprev"></ul>
+  <div class="acts">
+    <button id="bAdd" class="pri" type="button" disabled>Ürünleri ekle</button>
+    <button id="bClose" type="button">Kapat</button>
+  </div>
+  <div id="bMsg" class="msg"></div>
+</section>
+
+<section id="form" class="card hid">
+  <h2 id="fTitle">Ürün ekle</h2>
+  <label class="fl">Barkod veya Mal No
+    <span class="bc"><input id="iCode" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="Okut ya da Mal No yaz"><button id="bLook" type="button">Bul</button></span>
+  </label>
+  <div id="scanMsg" class="msg"></div>
+  <label class="fl">Ürün adı<input id="iName" autocomplete="off" maxlength="60" placeholder="Örn. Ayran 1 L"></label>
+  <div class="fl">Kategori <span style="color:var(--red)">*</span></div>
+  <div class="cats" id="cats"></div>
+  <div class="row">
+    <label class="fl">Son kullanma tarihi<input id="iSkt" type="date"></label>
+    <label class="fl">Adet<input id="iQty" type="number" min="1" max="999" inputmode="numeric" value="1"></label>
+  </div>
+  <div class="quick" id="quick"></div>
+  <div id="sktWarn" class="warnbox hid"></div>
+  <div class="acts">
+    <button id="bSave" class="pri" type="button">Kaydet</button>
+    <button id="bCancel" type="button">Vazgeç</button>
+    <button id="bDel" class="del hid" type="button">Raftan kaldırıldı</button>
+    <button id="bDisc" class="hid" type="button">İndirime alındı</button>
+  </div>
+  <div id="fMsg" class="msg"></div>
+</section>
+
+<div class="tools" id="filt">
+  <button data-f="soon" class="on">Yaklaşanlar</button>
+  <button data-f="exp">Geçenler</button>
+  <button data-f="disc">İndirimde</button>
+  <button data-f="all">Tümü</button>
+</div>
+<div id="catf"></div>
+<input id="q" type="search" placeholder="Ürün adı, barkod veya Mal No ara">
+<ul id="list" class="list"></ul>
+
+<section class="card set">
+  <h2>Uyarılar</h2>
+  <label class="fl">Kaç gün önceden uyarılsın?
+    <select id="sWarn"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+  </label>
+  <div class="acts">
+    <button id="bNotif" type="button">Bildirimleri aç</button>
+    <button id="bIcs" type="button" class="pri">Takvime alarm ekle</button>
+  </div>
+  <p>Bildirimler uygulama açıldığında ve açıkken gelir (ses ve titreşim). Uygulama hiç açılmasa da alarm çalsın istiyorsan “Takvime alarm ekle” ile dosyayı takvimine ekle: uyarı gününde 09:00'da, SKT günü 08:30'da alarm çalar.</p>
+  <div id="sMsg" class="msg"></div>
+</section>
+
+<section class="card set">
+  <h2>Ekip</h2>
+  <label class="fl">Ekip kodu (aynı kodu giren herkes aynı listeyi görür)<input id="sTeam" autocomplete="off" autocapitalize="none"></label>
+  <div class="acts"><button id="bTeam" type="button">Ekip kodunu değiştir</button></div>
+  <p id="instHint"></p>
+</section>
+<p class="foot">Taze liste: en fazla 3 ay (90 gün) sonrasına kadar SKT girilir. Tarihi geçen ürün 2 gün kırmızı görünür, sonra kendiliğinden silinir. Kırmızı: geçti ya da bugün · Turuncu: uyarı süresi içinde · Yeşil: zamanı var.</p>
+</main>
+
+<div id="modal" class="modal hid" role="alertdialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div class="mic">!</div><h2 id="mTitle"></h2><p id="mBody"></p><button id="mOk" type="button" class="pri">Tamam</button></div></div>
+
+<div id="cdlg" class="modal hid" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="mbox ok"><h2 id="cTitle" style="color:var(--ink)">Ürün silinsin mi?</h2><p id="cBody"></p><div class="mbtns"><button id="cNo" type="button">Vazgeç</button><button id="cYes" type="button" class="dangerbtn">Sil</button></div></div></div>
+<div id="cam" class="hid">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="box"></div>
+  <div class="hint" id="camHint">Barkodu çerçevenin içine getir</div>
+  <div class="ui">
+    <button id="bTorch" type="button" class="hid">Fener</button>
+    <button id="bCamClose" type="button">Kapat</button>
+  </div>
+</div>
+
+<div id="setup" class="hid"><div class="wrap">
+  <h2>Hoş geldin</h2>
+  <p>Ekip arkadaşlarınla aynı listeyi görmek için hepinizin gireceği <b>ekip kodunu</b> yaz. Kodu listeyi kuran arkadaşından al.</p>
+  <label class="fl">Ekip kodu<input id="uTeam" autocomplete="off" autocapitalize="none" placeholder="Örn. taze-kadikoy-4821"></label>
+  <div class="acts"><button id="bStart" class="pri" type="button">Başla</button></div>
+  <div id="uMsg" class="msg"></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const MAXD=90,KEEP=2,PROD_DAYS=120;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const addDays=n=>{const t=today();t.setDate(t.getDate()+n);return t};
+const left=s=>Math.round((parse(s)-today())/864e5);
+const trDate=s=>parse(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+const safe=c=>String(c).replace(/[^A-Za-z0-9_-]/g,'_');
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const CATS=[['s','Süt & yoğurt','Süt & yoğurt'],['p','Peynir','Peynir'],['k','Şarküteri','Şarküteri'],['g','Paketli ürün','Paketli ürün'],['b','Paket ekmek','Paket ekmek']];
+const catName=c=>(CATS.find(x=>x[0]===c)||[])[1]||'';
+const norm=(id,x)=>({id,b:x.b||'',n:x.n||'',d:x.d||'',q:x.q||1,c:x.c||'',i:x.i?1:0});
+const pack=it=>{const o={b:it.b,n:it.n,d:it.d,q:it.q};if(it.c)o.c=it.c;if(it.i)o.i=1;return o};
+
+const CFG=window.FIREBASE_CONFIG||{};
+const useCloud=!!(CFG.apiKey&&CFG.projectId);
+let items=[],fs=null,unsub=null,filter='soon',catF='',selCat='',edit=null,warn=Math.min(7,Math.max(1,+LS.get('skt_warn_taze',2)||2)),actx=null,cleaning=false;
+let team=LS.get('skt_team','');
+$('#sWarn').value=String(warn);$('#sTeam').value=team;
+$('#iSkt').min=ymd(addDays(-KEEP));$('#iSkt').max=ymd(addDays(MAXD));
+
+/* ---------- liste ---------- */
+function status(s){const n=left(s);if(n<0)return{c:'var(--red)',b:Math.abs(n),t:'gün geçti'};if(n===0)return{c:'var(--red)',b:'!',t:'BUGÜN'};if(n<=warn)return{c:'var(--yel)',b:n,t:'gün kaldı'};return{c:'var(--grn)',b:n,t:'gün kaldı'}}
+function render(){
+  const vis=items.filter(i=>i.d&&left(i.d)>=-KEEP);
+  const exp=vis.filter(i=>left(i.d)<0),soon=vis.filter(i=>{const n=left(i.d);return n>=0&&n<=warn});
+  $('#cExp').textContent=exp.length;$('#cSoon').textContent=soon.length;$('#cAll').textContent=vis.length;$('#lSoon').textContent=warn+' gün içinde';$('#cUrg').textContent=exp.length+soon.length;$('#ring').style.setProperty('--p',(vis.length?Math.round((exp.length+soon.length)/vis.length*100):0)+'%');$('#teamChip').textContent=team||'';$('#teamChip').classList.toggle('hid',!team);
+  const q=$('#q').value.trim().toLocaleLowerCase('tr');
+  const disc=vis.filter(i=>i.i);
+  let l=filter==='exp'?exp:filter==='soon'?[...exp,...soon]:filter==='disc'?disc.slice():vis.slice();
+  if(catF)l=l.filter(i=>i.c===catF);
+  if(q)l=l.filter(i=>(i.n+' '+i.b).toLocaleLowerCase('tr').includes(q.replace(/\s+/g,''))||(i.n||'').toLocaleLowerCase('tr').includes(q));
+  const base=filter==='exp'?exp:filter==='soon'?[...exp,...soon]:filter==='disc'?disc:vis;
+  const fd=$('#filt button[data-f="disc"]');if(fd)fd.textContent='İndirimde'+(disc.length?' ('+disc.length+')':'');
+  $('#catf').innerHTML=`<button type="button" data-c="" class="${catF?'':'on'}">Tümü<small>${base.length}</small></button>`+CATS.map(([c,t,sh])=>{const k=base.filter(i=>i.c===c).length;return `<button type="button" data-c="${c}" class="${catF===c?'on':''}">${sh}<small>${k}</small></button>`}).join('');
+  l.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  $('#list').innerHTML=l.length?l.map(i=>{const s=status(i.d);return `<li class="row"><button class="it${i.i?' disc':''}" data-id="${esc(i.id)}" style="--c:${s.c}"><span class="d"><b>${esc(s.b)}</b><small>${esc(s.t)}</small></span><span><span class="n">${esc(i.n||'İsimsiz ürün')}${i.q>1?' × '+esc(i.q):''}${i.i?'<span class="tag">İndirimde</span>':''}</span><span class="m">SKT ${esc(trDate(i.d))}${i.c?' · '+esc(catName(i.c)):''}${i.b?' · '+esc(codeLbl(i.b)):''}</span></span></button><button class="delbtn" type="button" data-del="${esc(i.id)}" aria-label="${esc((i.n||'Ürün')+' sil')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></li>`}).join(''):`<li class="empty">${filter==='disc'?'İndirime alınmış ürün yok. Bir ürüne dokunup “İndirime alındı” diyebilirsin.':filter==='soon'?'Yaklaşan ya da tarihi geçen ürün yok. “Barkod okut” ile ürün ekleyebilirsin.':'Liste boş.'}</li>`;
+  const a=$('#alert');
+  if(exp.length||soon.length){a.classList.remove('hid');a.textContent=(exp.length?exp.length+' ürünün tarihi geçti, raftan kaldır. ':'')+(soon.length?soon.length+' ürünün SKT\'si '+warn+' gün içinde doluyor.':'')}else a.classList.add('hid');
+  notifyDue(exp,soon.filter(i=>!i.i));
+}
+
+/* ---------- bildirim ---------- */
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function beep(){try{if(!actx)return;const t=actx.currentTime;for(let k=0;k<3;k++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t+k*.4);g.gain.exponentialRampToValueAtTime(.4,t+k*.4+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.4+.3);o.start(t+k*.4);o.stop(t+k*.4+.32)}}catch(e){}}
+async function notifyDue(exp,soon){
+  const due=[...exp,...soon];if(!due.length)return;
+  const key=ymd(today())+':'+due.map(i=>i.id).sort().join(',');
+  if(LS.get('skt_notified','')===key)return;
+  LS.set('skt_notified',key);
+  const body=(exp.length?exp.length+' ürünün tarihi geçti. ':'')+(soon.length?soon.length+' ürünün SKT\'si yaklaşıyor: ':'')+due.slice(0,4).map(i=>i.n||i.b).join(', ')+(due.length>4?'…':'');
+  if(navigator.vibrate)navigator.vibrate([300,150,300]);beep();
+  try{if('Notification' in window&&Notification.permission==='granted'){const r=await navigator.serviceWorker?.ready;if(r)r.showNotification('SKT uyarısı',{body,icon:'icon-192.png',badge:'icon-192.png',tag:'skt',renotify:true,vibrate:[300,150,300]});else new Notification('SKT uyarısı',{body,icon:'icon-192.png'})}}catch(e){}
+}
+function updNotifBtn(){const b=$('#bNotif');if(!('Notification' in window)){b.textContent='Bildirim için ana ekrana ekle';return}b.textContent=Notification.permission==='granted'?'Bildirimler açık ✓':Notification.permission==='denied'?'Bildirimler engelli':'Bildirimleri aç'}
+$('#bNotif').addEventListener('click',async()=>{
+  unlockAudio();
+  if(!('Notification' in window)){$('#sMsg').textContent='iPhone\'da bildirimler için önce Safari\'de Paylaş → “Ana Ekrana Ekle” yap, uygulamayı oradan aç.';return}
+  const p=await Notification.requestPermission();updNotifBtn();
+  if(p==='granted'){LS.set('skt_notified','');render();$('#sMsg').textContent='Bildirimler açık. Uygulamayı açtığında tarihi yaklaşan ürünler için uyarı gelir.'}
+  else if(p==='denied')$('#sMsg').textContent='Bildirim izni reddedildi. Telefon ayarlarından bu uygulamaya bildirim izni verebilirsin.';
+});
+updNotifBtn();
+
+/* ---------- veri ---------- */
+function setMode(t){$('#mode').textContent=t}
+function startLocal(){items=LS.get('skt_taze',[]).map(x=>norm(x.id,x));setMode('Paylaşım kapalı · liste yalnızca bu telefonda');cleanup();render()}
+async function startCloud(){
+  setMode('Bağlanıyor…');
+  try{
+    if(!window.firebase){const v='10.14.1',b='https://www.gstatic.com/firebasejs/'+v+'/';await loadScript(b+'firebase-app-compat.js');await loadScript(b+'firebase-auth-compat.js');await loadScript(b+'firebase-firestore-compat.js')}
+    if(!firebase.apps.length)firebase.initializeApp(CFG);
+    fs=firebase.firestore();
+    try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+    if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();
+    subscribe();
+  }catch(e){console.error(e);items=LS.get('skt_cache_'+team,[]).map(x=>norm(x.id,x));render();setMode('Bağlanamadı · internet bağlantını kontrol et')}
+}
+function col(n){return fs.collection('teams').doc(safe(team)).collection(n)}
+function subscribe(){
+  if(unsub)unsub();
+  unsub=col('items').onSnapshot(s=>{items=s.docs.map(d=>norm(d.id,d.data()));LS.set('skt_cache_'+team,items);setMode('Ortak liste · ekip: '+team+(s.metadata.fromCache?' · çevrimdışı':''));render();if(!s.metadata.fromCache)cleanup()},
+    e=>{console.error(e);setMode('Liste okunamadı · ekip kodunu ve interneti kontrol et')});
+}
+async function saveItem(it){
+  if(fs){await col('items').doc(it.id).set(pack(it));if(it.b&&it.n){const pr={n:it.n,u:ymd(today())};if(it.c)pr.c=it.c;col('products').doc(safe(it.b)).set(pr).catch(()=>{})}}
+  else{items=items.filter(x=>x.id!==it.id).concat(it);LS.set('skt_taze',items);const p=LS.get('skt_taze_prod',{});if(it.b&&it.n){p[it.b]={n:it.n,u:ymd(today()),c:it.c||''};LS.set('skt_taze_prod',p)}render()}
+}
+async function delItem(id){if(fs)await col('items').doc(id).delete();else{items=items.filter(x=>x.id!==id);LS.set('skt_taze',items);render()}}
+/* tarihi 2 günden fazla geçenleri ve 60 gündür okutulmayan ürün adlarını sil */
+async function cleanup(){
+  if(cleaning)return;cleaning=true;
+  try{
+    const lim=ymd(addDays(-KEEP)),old=items.filter(i=>!i.d||i.d<lim);
+    if(!fs){
+      if(old.length){items=items.filter(i=>!old.includes(i));LS.set('skt_taze',items)}
+      const p=LS.get('skt_taze_prod',{}),pl=ymd(addDays(-PROD_DAYS));let ch=false;for(const k in p)if(!p[k].u||p[k].u<pl){delete p[k];ch=true}if(ch)LS.set('skt_taze_prod',p);
+      return;
+    }
+    for(const i of old.slice(0,40)){try{await col('items').doc(i.id).delete()}catch(e){}}
+    const key='skt_pclean_'+team;
+    if(LS.get(key,'')!==ymd(today())){
+      try{const s=await col('products').where('u','<',ymd(addDays(-PROD_DAYS))).limit(40).get();for(const d of s.docs){try{await d.ref.delete()}catch(e){}}LS.set(key,ymd(today()))}catch(e){}
+    }
+  }finally{cleaning=false}
+}
+async function lookup(code){
+  const k=items.find(i=>i.b===code&&i.n);if(k)return{n:k.n,c:k.c};
+  if(fs){try{const s=await col('products').doc(safe(code)).get();if(s.exists)return s.data()}catch(e){}return null}
+  return LS.get('skt_taze_prod',{})[code]||null;
+}
+
+/* ---------- barkod çözme ---------- */
+let zxing=null,det=null;
+async function ensureZxing(){
+  if(zxing)return zxing;
+  try{if(!window.ZXing)await loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');const Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.ITF]);zxing=new Z.MultiFormatReader();zxing.setHints(h)}catch(e){}
+  return zxing;
+}
+async function getDetector(){
+  if(det!==null)return det;
+  det=false;
+  if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();const want=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'].filter(x=>f.includes(x));if(want.length)det=new BarcodeDetector({formats:want})}catch(e){}}
+  if(!det)await ensureZxing();
+  return det;
+}
+function zxCanvas(c){const Z=window.ZXing;try{return zxing.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()}catch(e){return null}finally{try{zxing.reset()}catch(e){}}}
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+
+/* ---------- canlı kamera ---------- */
+let stream=null,scanning=false,track=null,torch=false;
+async function openCam(){
+  if(!navigator.mediaDevices?.getUserMedia){$('#fGal').click();return}
+  $('#cam').classList.remove('hid');$('#camHint').textContent='Kamera açılıyor…';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    const v=$('#vid');v.srcObject=stream;await v.play();
+    track=stream.getVideoTracks()[0];
+    try{const caps=track.getCapabilities?.()||{};if(caps.torch)$('#bTorch').classList.remove('hid');if(caps.focusMode&&caps.focusMode.includes('continuous'))track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(e){}
+    $('#camHint').textContent='Barkodu çerçevenin içine getir';
+    await getDetector();
+    scanning=true;loop();
+  }catch(e){closeCam();openForm(null);$('#scanMsg').textContent='Kamera açılamadı. Kamera iznini ver ya da “Fotoğraftan” ile dene.'}
+}
+function closeCam(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;torch=false;$('#bTorch').classList.add('hid');$('#cam').classList.add('hid')}
+async function loop(){
+  if(!scanning)return;
+  const v=$('#vid');let code=null;
+  if(v.readyState>=2&&v.videoWidth){
+    try{
+      if(det){const r=await det.detect(v);if(r.length)code=r[0].rawValue}
+      else if(zxing){
+        const vw=v.videoWidth,vh=v.videoHeight,sw=Math.round(vw*.9),sh=Math.round(vh*.45),sx=(vw-sw)/2,sy=(vh-sh)/2,k=Math.min(1,1000/sw);
+        cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);code=zxCanvas(cv);
+      }
+    }catch(e){}
+  }
+  if(code){if(navigator.vibrate)navigator.vibrate(120);closeCam();openForm(null);$('#iCode').value=code;fill(code);return}
+  setTimeout(loop,det?120:220);
+}
+$('#bScan').addEventListener('click',()=>{unlockAudio();openCam()});
+$('#bCamClose').addEventListener('click',closeCam);
+$('#bTorch').addEventListener('click',()=>{if(!track)return;torch=!torch;track.applyConstraints({advanced:[{torch}]}).catch(()=>{})});
+
+/* ---------- fotoğraftan ---------- */
+$('#fGal').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  openForm(null);$('#scanMsg').textContent='Barkod okunuyor…';
+  const url=URL.createObjectURL(f);let code=null;
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    await getDetector();
+    if(det){try{const r=await det.detect(img);if(r.length)code=r[0].rawValue}catch(e){}}
+    if(!code){await ensureZxing();
+      if(zxing)outer:for(const max of [1400,900,2000])for(const rot of [0,90]){const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k);cv.width=rot?h:w;cv.height=rot?w:h;cx.setTransform(1,0,0,1,0,0);if(rot){cx.translate(h,0);cx.rotate(Math.PI/2)}cx.drawImage(img,0,0,w,h);cx.setTransform(1,0,0,1,0,0);code=zxCanvas(cv);if(code)break outer}}
+  }catch(err){}finally{URL.revokeObjectURL(url)}
+  if(!code){$('#scanMsg').textContent='Barkod okunamadı. Daha yakın ve net bir fotoğraf dene ya da Mal No ya da barkod numarasını yukarıya elle yaz.';return}
+  $('#iCode').value=code;fill(code);
+});
+
+/* ---------- form ---------- */
+const isMal=c=>/^\d{5,9}$/.test(c);
+const codeLbl=c=>(isMal(c)?'Mal No ':'Barkod ')+c;
+const cleanCode=c=>String(c||'').replace(/\s+/g,'');
+async function fill(code){
+  code=cleanCode(code);$('#iCode').value=code;
+  $('#scanMsg').textContent=codeLbl(code);
+  const p=await lookup(code);
+  if(p&&p.n){if(!$('#iName').value)$('#iName').value=p.n;if(p.c&&!selCat)setCat(p.c);$('#scanMsg').textContent=codeLbl(code)+' · ürün tanındı, SKT\'yi seç.'}
+  else $('#scanMsg').textContent=codeLbl(code)+' · yeni ürün, adını yaz.';
+}
+function checkSkt(){
+  const b=$('#sktWarn'),v=$('#iSkt').value;if(!v){b.classList.add('hid');return}
+  const n=left(v);
+  if(n>MAXD){b.classList.remove('hid');b.textContent='⚠ Taze listeye en fazla 3 ay ('+MAXD+' gün) sonrası girilebilir. Bu tarih '+n+' gün sonra.';return}
+  if(n<-KEEP){b.classList.remove('hid');b.textContent='⚠ Bu tarih '+(-n)+' gün önce geçmiş. Ürünü raftan kaldır, listeye eklenmez.';return}
+  if(n>warn){b.classList.add('hid');return}
+  b.classList.remove('hid');b.textContent=n<0?'⚠ Bu ürünün tarihi '+(-n)+' gün önce geçmiş!':n===0?'⚠ Bu ürünün SKT\'si BUGÜN!':'⚠ Dikkat: SKT\'ye '+n+' gün kaldı!';
+}
+function nearAlert(it){const n=left(it.d);if(n>warn)return;$('#mTitle').textContent=n<0?'Tarihi geçmiş!':n===0?'SKT bugün!':'SKT yakın!';$('#mBody').textContent=(it.n||it.b||'Ürün')+': '+(n<0?(-n)+' gün önce geçti':n===0?'bugün son gün':'son '+n+' gün')+' (SKT '+trDate(it.d)+').';$('#modal').classList.remove('hid');beep();if(navigator.vibrate)navigator.vibrate([400,150,400,150,400]);$('#mOk').focus()}
+$('#mOk').addEventListener('click',()=>$('#modal').classList.add('hid'));
+function openForm(it){
+  edit=it;$('#form').classList.remove('hid');$('#fTitle').textContent=it?'Ürünü düzenle':'Ürün ekle';
+  $('#iCode').value=it?.b||'';$('#iName').value=it?.n||'';setCat(it?it.c||'':catF||'');$('#cats').classList.remove('need');$('#iSkt').value=it?.d||'';$('#iQty').value=it?.q||1;
+  $('#scanMsg').textContent='';$('#fMsg').textContent='';$('#bDel').classList.toggle('hid',!it);$('#bDisc').classList.toggle('hid',!it);$('#bDisc').classList.toggle('on',!!it?.i);$('#bDisc').textContent=it?.i?'İndirimden çıkar':'İndirime alındı';checkSkt();
+  $('#form').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeForm(){$('#form').classList.add('hid');edit=null}
+$('#bManual').addEventListener('click',()=>{openForm(null);$('#iCode').focus()});
+$('#quick').innerHTML=[[0,'Bugün'],[1,'Yarın'],[3,'3 gün'],[7,'7 gün'],[30,'1 ay']].map(([d,t])=>`<button type="button" data-d="${d}">${t}</button>`).join('');
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#iSkt').value=ymd(addDays(+b.dataset.d));checkSkt()});
+$('#iSkt').addEventListener('input',checkSkt);$('#iSkt').addEventListener('change',checkSkt);
+$('#bLook').addEventListener('click',()=>{const c=$('#iCode').value.trim();if(c)fill(c)});
+$('#iCode').addEventListener('change',()=>{const c=$('#iCode').value.trim();if(c)fill(c)});
+$('#bCancel').addEventListener('click',closeForm);
+$('#bSave').addEventListener('click',async()=>{
+  unlockAudio();
+  const d=$('#iSkt').value,n=$('#iName').value.trim().slice(0,60),b=cleanCode($('#iCode').value).slice(0,32);
+  if(!d){$('#fMsg').textContent='Son kullanma tarihini seç.';return}
+  const k=left(d);
+  if(k>MAXD){$('#fMsg').textContent='Taze listeye en fazla 3 ay ('+MAXD+' gün) sonrasına kadar ürün eklenir.';return}
+  if(k<-KEEP){$('#fMsg').textContent='Tarihi '+KEEP+' günden fazla geçmiş ürün eklenmez.';return}
+  if(!n&&!b){$('#fMsg').textContent='Ürün adı ya da barkod gir.';return}
+  if(!selCat){$('#fMsg').textContent='Kategori seç.';$('#cats').classList.add('need');$('#cats').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const it={id:edit?.id||newId(),b,n,d,q:Math.max(1,Math.min(999,parseInt($('#iQty').value)||1)),c:selCat,i:edit?.i||0};
+  $('#bSave').disabled=true;
+  try{await saveItem(it);closeForm();window.scrollTo({top:0,behavior:'smooth'});nearAlert(it)}catch(e){$('#fMsg').textContent='Kaydedilemedi: '+(e.message||e)}
+  $('#bSave').disabled=false;
+});
+$('#bDisc').addEventListener('click',async()=>{if(!edit)return;const it={...edit,i:edit.i?0:1};try{await saveItem(it);closeForm()}catch(e){$('#fMsg').textContent='Kaydedilemedi.'}});
+$('#bDel').addEventListener('click',async()=>{if(!edit)return;try{await delItem(edit.id);closeForm()}catch(e){$('#fMsg').textContent='Silinemedi.'}});
+let delId=null;
+$('#list').addEventListener('click',e=>{const d=e.target.closest('.delbtn');if(d){const it=items.find(i=>i.id===d.dataset.del);if(!it)return;delId=it.id;$('#cBody').textContent=(it.n||it.b||'İsimsiz ürün')+' (SKT '+trDate(it.d)+') listeden silinecek. Bu işlem ekipteki herkesin listesinden de siler.';$('#cdlg').classList.remove('hid');$('#cNo').focus();return}const b=e.target.closest('.it');if(b)openForm(items.find(i=>i.id===b.dataset.id)||null)});
+$('#cNo').addEventListener('click',()=>{delId=null;$('#cdlg').classList.add('hid')});
+$('#cYes').addEventListener('click',async()=>{const id=delId;delId=null;$('#cdlg').classList.add('hid');if(!id)return;try{await delItem(id);if(edit&&edit.id===id)closeForm()}catch(e){alert0('Silinemedi, interneti kontrol et.')}});
+function alert0(t){const a=$('#alert');a.classList.remove('hid');a.textContent=t}
+function setFilter(f){filter=f;document.querySelectorAll('#filt button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));render()}
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{setFilter(b.dataset.f);if(b.closest('.sum'))$('#filt').scrollIntoView({behavior:'smooth'})}));
+$('#q').addEventListener('input',render);
+function setCat(c){selCat=c;if(c)$('#cats').classList.remove('need');$('#cats').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+$('#cats').innerHTML=CATS.map(([c,t])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCat(selCat===b.dataset.c?'':b.dataset.c)});
+$('#catf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;catF=b.dataset.c;render()});
+$('#sWarn').addEventListener('change',()=>{warn=+$('#sWarn').value;LS.set('skt_warn_taze',warn);LS.set('skt_notified','');render()});
+$('#bTeam').addEventListener('click',()=>{const t=$('#sTeam').value.trim();if(t.length<6){$('#sTeam').focus();return}team=t;LS.set('skt_team',team);if(fs)subscribe();else render()});
+
+/* ---------- Excel'den toplu ekleme ---------- */
+let bRows=[],bCat='';
+$('#bCats').innerHTML=CATS.map(([c,t])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
+function setBCat(c){bCat=c;$('#bCats').classList.remove('need');$('#bCats').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));bRender()}
+$('#bCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBCat(bCat===b.dataset.c?'':b.dataset.c)});
+$('#bBulk').addEventListener('click',()=>{closeForm();$('#bulk').classList.remove('hid');if(!bCat&&catF)setBCat(catF);$('#bulk').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#bClose').addEventListener('click',()=>{$('#bulk').classList.add('hid')});
+const pad2=n=>String(n).padStart(2,'0');
+function toYmd(d,m,y){d=+d;m=+m;y=+y;if(y<100)y+=2000;if(!(d>=1&&d<=31&&m>=1&&m<=12&&y>=2000&&y<=2100))return '';const t=new Date(y,m-1,d);if(t.getMonth()!==m-1)return '';return y+'-'+pad2(m)+'-'+pad2(d)}
+function parseLine(line){
+  line=String(line).replace(/\r/g,'').trim();if(!line)return null;
+  let d='',rest=line;
+  let m=line.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m){d=toYmd(m[3],m[2],m[1]);rest=line.replace(m[0],' ')}
+  else{m=line.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);if(m){d=toYmd(m[1],m[2],m[3]);rest=line.replace(m[0],' ')}}
+  if(!d)return null;
+  const cm=rest.match(/^[\s;,\t"']*(\d{5,14})\b/);
+  const code=cm?cm[1]:'';
+  if(cm)rest=rest.slice(rest.indexOf(cm[1])+cm[1].length);
+  const name=rest.replace(/["']/g,' ').replace(/[\t;]+/g,' ').replace(/\s{2,}/g,' ').replace(/^[\s,]+|[\s,]+$/g,'').slice(0,60);
+  if(!code&&!name)return null;
+  return {b:code,n:name,d};
+}
+function bParse(text){
+  bRows=String(text||'').split('\n').map(parseLine).filter(Boolean);
+  bRender();
+}
+function bStatus(r){
+  const k=left(r.d);
+  if(k>MAXD)return{t:'3 aydan uzak',c:'no',ok:false};
+  if(k<-KEEP)return{t:'tarihi geçmiş',c:'no',ok:false};
+  if(items.some(i=>i.b&&i.b===r.b&&i.d===r.d))return{t:'zaten listede',c:'wn',ok:false};
+  if(k<0)return{t:(-k)+' gün geçti',c:'wn',ok:true};
+  if(k===0)return{t:'bugün',c:'wn',ok:true};
+  return{t:k+' gün',c:k<=warn?'wn':'ok',ok:true};
+}
+function bRender(){
+  const st=bRows.map(bStatus),ok=st.filter(s=>s.ok).length,skip=bRows.length-ok;
+  $('#bPrev').innerHTML=bRows.map((r,i)=>`<li><span><span class="bn">${esc(r.n||'İsimsiz ürün')}</span><span class="bm">${esc(r.b?codeLbl(r.b)+' · ':'')}SKT ${esc(trDate(r.d))}</span></span><span class="bs ${st[i].c}">${esc(st[i].ok?'✓ '+st[i].t:'✗ '+st[i].t)}</span></li>`).join('');
+  const s=$('#bSum');
+  if(!bRows.length){s.classList.add('hid');$('#bAdd').disabled=true;$('#bAdd').textContent='Ürünleri ekle';return}
+  s.classList.remove('hid');
+  s.textContent=bRows.length+' satır okundu · '+ok+' ürün eklenecek'+(skip?' · '+skip+' ürün atlanacak':'');
+  $('#bAdd').disabled=!ok;$('#bAdd').textContent=ok?ok+' ürünü ekle':'Eklenecek ürün yok';
+}
+let bT=null;
+$('#bText').addEventListener('input',()=>{clearTimeout(bT);bT=setTimeout(()=>bParse($('#bText').value),250)});
+$('#bFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  $('#bFileLbl').textContent=f.name;$('#bMsg').textContent='Dosya okunuyor…';
+  try{
+    let text='';
+    if(/\.(csv|txt)$/i.test(f.name)){text=await f.text()}
+    else{
+      if(!window.XLSX)await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+      text=rows.map(r=>r.map(v=>v instanceof Date?pad2(v.getDate())+'/'+pad2(v.getMonth()+1)+'/'+v.getFullYear():String(v)).join('\t')).join('\n');
+    }
+    $('#bText').value=text;bParse(text);$('#bMsg').textContent='';
+  }catch(err){$('#bMsg').textContent='Dosya okunamadı. Excel\'de satırları kopyalayıp yukarıdaki kutuya yapıştırmayı dene.'}
+});
+$('#bAdd').addEventListener('click',async()=>{
+  if(!bCat){$('#bMsg').textContent='Önce kategori seç.';$('#bCats').classList.add('need');return}
+  const add=bRows.filter(r=>bStatus(r).ok).map(r=>({id:newId()+Math.random().toString(36).slice(2,4),b:r.b,n:r.n,d:r.d,q:1,c:bCat}));
+  if(!add.length)return;
+  $('#bAdd').disabled=true;$('#bMsg').textContent='Ekleniyor…';
+  try{
+    if(fs){
+      for(let i=0;i<add.length;i+=200){
+        const bt=fs.batch();
+        for(const it of add.slice(i,i+200)){bt.set(col('items').doc(it.id),pack(it));if(it.b&&it.n)bt.set(col('products').doc(safe(it.b)),{n:it.n,u:ymd(today()),c:it.c})}
+        await bt.commit();
+      }
+    }else{
+      items=items.concat(add);LS.set('skt_taze',items);
+      const p=LS.get('skt_taze_prod',{});for(const it of add)if(it.b&&it.n)p[it.b]={n:it.n,u:ymd(today()),c:it.c};LS.set('skt_taze_prod',p);render();
+    }
+    $('#bMsg').textContent=add.length+' ürün eklendi.';$('#bText').value='';bRows=[];bRender();$('#bFileLbl').textContent='Excel / CSV dosyası seç';
+  }catch(err){$('#bMsg').textContent='Eklenemedi: '+(err.message||err);$('#bAdd').disabled=false}
+});
+
+/* fotoğraftan okunan satırı toparla: satır no, hücre çizgileri, Excel'in yeşil üçgeni */
+function ocrFix(line){
+  line=String(line).replace(/[|“”"©°*_\[\]{}]/g,' ');
+  const dm=line.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);if(!dm)return '';
+  const before=line.slice(0,dm.index);
+  const tk=[...before.matchAll(/\d{7,13}/g)];
+  let code='',name=before;
+  if(tk.length){const t0=tk[0];code=t0[0];if(code.length===9)code=code.slice(1);if(code.length===7)code='0'+code;name=before.slice(t0.index+t0[0].length)}
+  else{name=before.replace(/^\s*\S{1,3}\s+\S*\d\S*\s+/,'')}
+  name=name.replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü0-9%]+/,'').replace(/^[A-Za-z]\s+(?=\S{3,})/,'').replace(/\s{2,}/g,' ').replace(/[\s(,;:-]+$/,'').trim();
+  return (code?code+'\t':'')+name+'\t'+dm[0];
+}
+
+/* fotoğraftan okuma (OCR) */
+$('#bPhoto').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const lbl=$('#bPhotoLbl');lbl.textContent='Okuyucu yükleniyor…';$('#bMsg').textContent='';
+  try{
+    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const url=URL.createObjectURL(f);
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const k=Math.min(1,2400/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    const id=x.getImageData(0,0,w,h),D=id.data,N=w*h,g=new Float32Array(N),t=new Float32Array(N);
+    for(let i=0,j=0;j<N;i+=4,j++)g[j]=D[i]*.3+D[i+1]*.59+D[i+2]*.11;
+    const R=2,S=2*R+1;
+    for(let y=0;y<h;y++){let acc=0;const o=y*w;for(let xx=-R;xx<=R;xx++)acc+=g[o+Math.min(w-1,Math.max(0,xx))];for(let xx=0;xx<w;xx++){t[o+xx]=acc/S;acc+=g[o+Math.min(w-1,xx+R+1)]-g[o+Math.max(0,xx-R)]}}
+    let mn=255,mx=0;
+    for(let xx=0;xx<w;xx++){let acc=0;for(let y=-R;y<=R;y++)acc+=t[Math.min(h-1,Math.max(0,y))*w+xx];for(let y=0;y<h;y++){const v=acc/S;g[y*w+xx]=v;if(v<mn)mn=v;if(v>mx)mx=v;acc+=t[Math.min(h-1,y+R+1)*w+xx]-t[Math.max(0,y-R)*w+xx]}}
+    const r=255/Math.max(1,mx-mn);for(let i=0,j=0;j<N;i+=4,j++){const v=(g[j]-mn)*r;D[i]=D[i+1]=D[i+2]=v;D[i+3]=255}
+    x.putImageData(id,0,0);
+    const wk=await Tesseract.createWorker('tur+eng',1,{logger:m=>{if(m.status==='recognizing text')lbl.textContent='Okunuyor… %'+Math.round(m.progress*100);else if(/load|initializ/.test(m.status))lbl.textContent='Okuyucu yükleniyor… (ilk seferde biraz sürer)'}});
+    await wk.setParameters({tessedit_pageseg_mode:'6'});
+    const out=await wk.recognize(c);await wk.terminate();
+    const text=out.data.text||'';
+    const lines=text.split('\n').map(ocrFix).filter(Boolean).map(parseLine).filter(Boolean);
+    if(!lines.length){$('#bMsg').textContent='Fotoğrafta ürün satırı bulunamadı. Ekrana dik, yakından ve net çek; sadece tabloyu kadraja al.';}
+    const tx=lines.map(l=>(l.b?l.b+'\t':'')+l.n+'\t'+l.d.split('-').reverse().join('/')).join('\n');
+    $('#bText').value=($('#bText').value.trim()?$('#bText').value.trim()+'\n':'')+tx;bParse($('#bText').value);
+    if(lines.length)$('#bMsg').textContent=lines.length+' satır okundu. Lütfen kutudaki Mal No, ad ve tarihleri kontrol et; yanlış okunan yeri düzeltebilirsin.';
+  }catch(err){$('#bMsg').textContent='Fotoğraf okunamadı. İnternet bağlantını kontrol et ya da satırları kopyala-yapıştır ile ekle.'}
+  lbl.textContent='Excel ekranının fotoğrafından oku';
+});
+
+/* ---------- takvim (.ics) ---------- */
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+const icsDt=(d,h,m)=>ymd(d).replace(/-/g,'')+'T'+pad(h)+pad(m)+'00';
+const ev=(uid,d,h,m,sum,desc)=>['BEGIN:VEVENT','UID:'+uid+'@skt-taze','DTSTAMP:'+icsDt(new Date(),0,0),'DTSTART:'+icsDt(d,h,m),'DTEND:'+icsDt(d,h,m+15),'SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:PT0S','END:VALARM','END:VEVENT'];
+$('#bIcs').addEventListener('click',async()=>{
+  const t=today(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SKT Takip Taze//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];let c=0;
+  for(const i of items){if(!i.d)continue;const s=parse(i.d);if(s<t)continue;const nm=(i.n||i.b||'Ürün')+(i.q>1?' x'+i.q:''),ds='SKT '+trDate(i.d)+(i.b?' - Barkod '+i.b:'');
+    const w=new Date(s);w.setDate(w.getDate()-warn);if(w>=t){L.push(...ev(i.id+'-w',w,9,0,'SKT yaklaşıyor: '+nm,ds));c++}
+    L.push(...ev(i.id+'-d',s,8,30,'SKT BUGÜN: '+nm,ds));c++}
+  L.push('END:VCALENDAR');
+  if(!c){$('#sMsg').textContent='Takvime eklenecek, tarihi geçmemiş ürün yok.';return}
+  const file=new File([L.join('\r\n')],'skt-taze-alarmlari.ics',{type:'text/calendar'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad/.test(navigator.userAgent)){await navigator.share({files:[file],title:'SKT alarmları'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='skt-taze-alarmlari.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  $('#sMsg').textContent=c+' alarm hazırlandı. İnen dosyayı aç ve takvime ekle.';
+});
+
+/* ---------- kurulum ipucu ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+$('#instHint').textContent=standalone?'':/iPhone|iPad/.test(navigator.userAgent)?'Uygulama gibi kullanmak için: Safari\'de Paylaş düğmesi → “Ana Ekrana Ekle”.':'Uygulama gibi kullanmak için: Chrome menüsü (⋮) → “Ana ekrana ekle” ya da “Uygulamayı yükle”.';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{render();cleanup()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+/* ---------- başlangıç ---------- */
+function boot(){if(useCloud)startCloud();else startLocal()}
+if(useCloud&&!team)$('#setup').classList.remove('hid');else boot();
+$('#bStart').addEventListener('click',()=>{const t=$('#uTeam').value.trim();if(t.length<6){$('#uMsg').textContent='En az 6 karakterlik ekip kodunu yaz.';return}
+  team=t;LS.set('skt_team',team);$('#sTeam').value=team;$('#setup').classList.add('hid');boot()});
+}
+</script>
+</body>
+</html>
