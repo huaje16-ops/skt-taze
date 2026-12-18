@@ -94,6 +94,19 @@ li.row .it{flex:1}
 .it .m{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .delbtn{flex:none;width:48px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:14px;color:var(--mut);background:var(--card);border:1px solid var(--line)}
 .delbtn:active{background:#3b1414;color:var(--red)}
+.bulkbtn{margin-top:8px;width:100%;min-height:46px;border-radius:14px;border:1px dashed var(--line2);background:transparent;color:#cbd5e1;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.bhelp{margin:4px 0 10px;font-size:14px;color:#cbd5e1}
+#bText{width:100%;min-height:110px;border:1px solid var(--line2);border-radius:14px;background:var(--card2);color:var(--ink);padding:10px 12px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.bfile{margin-top:8px;min-height:46px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer;padding:0 12px;text-align:center}
+.bphoto{background:#2a1a10;border-color:#7c3a12;color:var(--orD)}
+#bText{margin-top:8px}
+.bsum{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:14px;font-weight:600}
+.bprev{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto;display:grid;gap:4px}
+.bprev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:13px}
+.bprev .bn{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bprev .bm{display:block;color:var(--mut);font-size:12px}
+.bprev .bs{font-size:12px;font-weight:800;white-space:nowrap}
+.bprev .ok{color:var(--grn)}.bprev .no{color:var(--red)}.bprev .wn{color:var(--orD)}
 .empty{color:var(--mut);text-align:center;padding:28px 8px}
 .set p{margin:8px 0;font-size:14px;color:var(--mut)}
 .set .acts button{flex:1 1 200px}
@@ -146,10 +159,28 @@ li.row .it{flex:1}
     <label class="sq" aria-label="Fotoğraftan barkod oku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><input id="fGal" class="hid" type="file" accept="image/*"></label>
     <button id="bManual" class="sq" type="button" aria-label="Elle ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
+  <button id="bBulk" class="bulkbtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Excel'den toplu ekle</button>
   <div id="alert" class="alert hid"></div>
 </div></header>
 
 <main class="wrap">
+<section id="bulk" class="card hid">
+  <h2>Excel'den toplu ekle</h2>
+  <p class="bhelp">Excel ekranının <b>fotoğrafını</b> çek, Excel/CSV dosyasını seç ya da <b>Mal No</b>, <b>Mal Adı</b>, <b>SKT</b> sütunlarını kopyalayıp aşağıya yapıştır. Okunan satırları kutuda kontrol edip düzeltebilirsin.</p>
+  <label class="bfile bphoto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span id="bPhotoLbl">Excel ekranının fotoğrafından oku</span><input id="bPhoto" class="hid" type="file" accept="image/*"></label>
+  <label class="bfile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span id="bFileLbl">Excel / CSV dosyası seç</span><input id="bFile" class="hid" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>
+  <textarea id="bText" rows="5" placeholder="05060513	MİGROS MOZAİK PASTA 150 G	04/01/2027"></textarea>
+  <div class="fl">Bu ürünlerin kategorisi <span style="color:var(--red)">*</span></div>
+  <div class="cats" id="bCats"></div>
+  <div id="bSum" class="bsum hid"></div>
+  <ul id="bPrev" class="bprev"></ul>
+  <div class="acts">
+    <button id="bAdd" class="pri" type="button" disabled>Ürünleri ekle</button>
+    <button id="bClose" type="button">Kapat</button>
+  </div>
+  <div id="bMsg" class="msg"></div>
+</section>
+
 <section id="form" class="card hid">
   <h2 id="fTitle">Ürün ekle</h2>
   <label class="fl">Barkod veya Mal No
@@ -480,6 +511,133 @@ $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('#catf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;catF=b.dataset.c;render()});
 $('#sWarn').addEventListener('change',()=>{warn=+$('#sWarn').value;LS.set('skt_warn_taze',warn);LS.set('skt_notified','');render()});
 $('#bTeam').addEventListener('click',()=>{const t=$('#sTeam').value.trim();if(t.length<6){$('#sTeam').focus();return}team=t;LS.set('skt_team',team);if(fs)subscribe();else render()});
+
+/* ---------- Excel'den toplu ekleme ---------- */
+let bRows=[],bCat='';
+$('#bCats').innerHTML=CATS.map(([c,t])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
+function setBCat(c){bCat=c;$('#bCats').classList.remove('need');$('#bCats').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));bRender()}
+$('#bCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBCat(bCat===b.dataset.c?'':b.dataset.c)});
+$('#bBulk').addEventListener('click',()=>{closeForm();$('#bulk').classList.remove('hid');if(!bCat&&catF)setBCat(catF);$('#bulk').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#bClose').addEventListener('click',()=>{$('#bulk').classList.add('hid')});
+const pad2=n=>String(n).padStart(2,'0');
+function toYmd(d,m,y){d=+d;m=+m;y=+y;if(y<100)y+=2000;if(!(d>=1&&d<=31&&m>=1&&m<=12&&y>=2000&&y<=2100))return '';const t=new Date(y,m-1,d);if(t.getMonth()!==m-1)return '';return y+'-'+pad2(m)+'-'+pad2(d)}
+function parseLine(line){
+  line=String(line).replace(/\r/g,'').trim();if(!line)return null;
+  let d='',rest=line;
+  let m=line.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m){d=toYmd(m[3],m[2],m[1]);rest=line.replace(m[0],' ')}
+  else{m=line.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);if(m){d=toYmd(m[1],m[2],m[3]);rest=line.replace(m[0],' ')}}
+  if(!d)return null;
+  const cm=rest.match(/^[\s;,\t"']*(\d{5,14})\b/);
+  const code=cm?cm[1]:'';
+  if(cm)rest=rest.slice(rest.indexOf(cm[1])+cm[1].length);
+  const name=rest.replace(/["']/g,' ').replace(/[\t;]+/g,' ').replace(/\s{2,}/g,' ').replace(/^[\s,]+|[\s,]+$/g,'').slice(0,60);
+  if(!code&&!name)return null;
+  return {b:code,n:name,d};
+}
+function bParse(text){
+  bRows=String(text||'').split('\n').map(parseLine).filter(Boolean);
+  bRender();
+}
+function bStatus(r){
+  const k=left(r.d);
+  if(k>MAXD)return{t:'3 aydan uzak',c:'no',ok:false};
+  if(k<-KEEP)return{t:'tarihi geçmiş',c:'no',ok:false};
+  if(items.some(i=>i.b&&i.b===r.b&&i.d===r.d))return{t:'zaten listede',c:'wn',ok:false};
+  if(k<0)return{t:(-k)+' gün geçti',c:'wn',ok:true};
+  if(k===0)return{t:'bugün',c:'wn',ok:true};
+  return{t:k+' gün',c:k<=warn?'wn':'ok',ok:true};
+}
+function bRender(){
+  const st=bRows.map(bStatus),ok=st.filter(s=>s.ok).length,skip=bRows.length-ok;
+  $('#bPrev').innerHTML=bRows.map((r,i)=>`<li><span><span class="bn">${esc(r.n||'İsimsiz ürün')}</span><span class="bm">${esc(r.b?codeLbl(r.b)+' · ':'')}SKT ${esc(trDate(r.d))}</span></span><span class="bs ${st[i].c}">${esc(st[i].ok?'✓ '+st[i].t:'✗ '+st[i].t)}</span></li>`).join('');
+  const s=$('#bSum');
+  if(!bRows.length){s.classList.add('hid');$('#bAdd').disabled=true;$('#bAdd').textContent='Ürünleri ekle';return}
+  s.classList.remove('hid');
+  s.textContent=bRows.length+' satır okundu · '+ok+' ürün eklenecek'+(skip?' · '+skip+' ürün atlanacak':'');
+  $('#bAdd').disabled=!ok;$('#bAdd').textContent=ok?ok+' ürünü ekle':'Eklenecek ürün yok';
+}
+let bT=null;
+$('#bText').addEventListener('input',()=>{clearTimeout(bT);bT=setTimeout(()=>bParse($('#bText').value),250)});
+$('#bFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  $('#bFileLbl').textContent=f.name;$('#bMsg').textContent='Dosya okunuyor…';
+  try{
+    let text='';
+    if(/\.(csv|txt)$/i.test(f.name)){text=await f.text()}
+    else{
+      if(!window.XLSX)await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+      text=rows.map(r=>r.map(v=>v instanceof Date?pad2(v.getDate())+'/'+pad2(v.getMonth()+1)+'/'+v.getFullYear():String(v)).join('\t')).join('\n');
+    }
+    $('#bText').value=text;bParse(text);$('#bMsg').textContent='';
+  }catch(err){$('#bMsg').textContent='Dosya okunamadı. Excel\'de satırları kopyalayıp yukarıdaki kutuya yapıştırmayı dene.'}
+});
+$('#bAdd').addEventListener('click',async()=>{
+  if(!bCat){$('#bMsg').textContent='Önce kategori seç.';$('#bCats').classList.add('need');return}
+  const add=bRows.filter(r=>bStatus(r).ok).map(r=>({id:newId()+Math.random().toString(36).slice(2,4),b:r.b,n:r.n,d:r.d,q:1,c:bCat}));
+  if(!add.length)return;
+  $('#bAdd').disabled=true;$('#bMsg').textContent='Ekleniyor…';
+  try{
+    if(fs){
+      for(let i=0;i<add.length;i+=200){
+        const bt=fs.batch();
+        for(const it of add.slice(i,i+200)){bt.set(col('items').doc(it.id),pack(it));if(it.b&&it.n)bt.set(col('products').doc(safe(it.b)),{n:it.n,u:ymd(today()),c:it.c})}
+        await bt.commit();
+      }
+    }else{
+      items=items.concat(add);LS.set('skt_taze',items);
+      const p=LS.get('skt_taze_prod',{});for(const it of add)if(it.b&&it.n)p[it.b]={n:it.n,u:ymd(today()),c:it.c};LS.set('skt_taze_prod',p);render();
+    }
+    $('#bMsg').textContent=add.length+' ürün eklendi.';$('#bText').value='';bRows=[];bRender();$('#bFileLbl').textContent='Excel / CSV dosyası seç';
+  }catch(err){$('#bMsg').textContent='Eklenemedi: '+(err.message||err);$('#bAdd').disabled=false}
+});
+
+/* fotoğraftan okunan satırı toparla: satır no, hücre çizgileri, Excel'in yeşil üçgeni */
+function ocrFix(line){
+  line=String(line).replace(/[|“”"©°*_\[\]{}]/g,' ');
+  const dm=line.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);if(!dm)return '';
+  const before=line.slice(0,dm.index);
+  const tk=[...before.matchAll(/\d{7,13}/g)];
+  let code='',name=before;
+  if(tk.length){const t0=tk[0];code=t0[0];if(code.length===9)code=code.slice(1);if(code.length===7)code='0'+code;name=before.slice(t0.index+t0[0].length)}
+  else{name=before.replace(/^\s*\S{1,3}\s+\S*\d\S*\s+/,'')}
+  name=name.replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü0-9%]+/,'').replace(/^[A-Za-z]\s+(?=\S{3,})/,'').replace(/\s{2,}/g,' ').replace(/[\s(,;:-]+$/,'').trim();
+  return (code?code+'\t':'')+name+'\t'+dm[0];
+}
+
+/* fotoğraftan okuma (OCR) */
+$('#bPhoto').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const lbl=$('#bPhotoLbl');lbl.textContent='Okuyucu yükleniyor…';$('#bMsg').textContent='';
+  try{
+    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const url=URL.createObjectURL(f);
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const k=Math.min(1,2400/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    const id=x.getImageData(0,0,w,h),D=id.data,N=w*h,g=new Float32Array(N),t=new Float32Array(N);
+    for(let i=0,j=0;j<N;i+=4,j++)g[j]=D[i]*.3+D[i+1]*.59+D[i+2]*.11;
+    const R=2,S=2*R+1;
+    for(let y=0;y<h;y++){let acc=0;const o=y*w;for(let xx=-R;xx<=R;xx++)acc+=g[o+Math.min(w-1,Math.max(0,xx))];for(let xx=0;xx<w;xx++){t[o+xx]=acc/S;acc+=g[o+Math.min(w-1,xx+R+1)]-g[o+Math.max(0,xx-R)]}}
+    let mn=255,mx=0;
+    for(let xx=0;xx<w;xx++){let acc=0;for(let y=-R;y<=R;y++)acc+=t[Math.min(h-1,Math.max(0,y))*w+xx];for(let y=0;y<h;y++){const v=acc/S;g[y*w+xx]=v;if(v<mn)mn=v;if(v>mx)mx=v;acc+=t[Math.min(h-1,y+R+1)*w+xx]-t[Math.max(0,y-R)*w+xx]}}
+    const r=255/Math.max(1,mx-mn);for(let i=0,j=0;j<N;i+=4,j++){const v=(g[j]-mn)*r;D[i]=D[i+1]=D[i+2]=v;D[i+3]=255}
+    x.putImageData(id,0,0);
+    const wk=await Tesseract.createWorker('tur+eng',1,{logger:m=>{if(m.status==='recognizing text')lbl.textContent='Okunuyor… %'+Math.round(m.progress*100);else if(/load|initializ/.test(m.status))lbl.textContent='Okuyucu yükleniyor… (ilk seferde biraz sürer)'}});
+    await wk.setParameters({tessedit_pageseg_mode:'6'});
+    const out=await wk.recognize(c);await wk.terminate();
+    const text=out.data.text||'';
+    const lines=text.split('\n').map(ocrFix).filter(Boolean).map(parseLine).filter(Boolean);
+    if(!lines.length){$('#bMsg').textContent='Fotoğrafta ürün satırı bulunamadı. Ekrana dik, yakından ve net çek; sadece tabloyu kadraja al.';}
+    const tx=lines.map(l=>(l.b?l.b+'\t':'')+l.n+'\t'+l.d.split('-').reverse().join('/')).join('\n');
+    $('#bText').value=($('#bText').value.trim()?$('#bText').value.trim()+'\n':'')+tx;bParse($('#bText').value);
+    if(lines.length)$('#bMsg').textContent=lines.length+' satır okundu. Lütfen kutudaki Mal No, ad ve tarihleri kontrol et; yanlış okunan yeri düzeltebilirsin.';
+  }catch(err){$('#bMsg').textContent='Fotoğraf okunamadı. İnternet bağlantını kontrol et ya da satırları kopyala-yapıştır ile ekle.'}
+  lbl.textContent='Excel ekranının fotoğrafından oku';
+});
 
 /* ---------- takvim (.ics) ---------- */
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
